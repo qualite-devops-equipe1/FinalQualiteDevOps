@@ -1,0 +1,231 @@
+import { ValidationStatus } from "../../models/enums"
+import { SwaggerModule } from "../swagger.types"
+
+export const validationSwagger: SwaggerModule = {
+  paths: {
+    "/api/validation": {
+      post: {
+        tags: ["Validations"],
+        summary: "Créer une nouvelle validation",
+        description:
+          "Permet à un encadrant universitaire ou entreprise de valider ou rejeter une tâche.",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/CreateValidationInput",
+              },
+            },
+          },
+        },
+        responses: {
+          "201": {
+            description: "Validation créée avec succès",
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/ValidationResponse",
+                },
+              },
+            },
+          },
+          "400": {
+            description: "Requête invalide",
+          },
+          "401": {
+            description: "Non autorisé",
+          },
+        },
+      },
+    },
+    "/api/validation/task/{taskId}": {
+      get: {
+        tags: ["Validations"],
+        summary: "Obtenir les validations par ID de tâche",
+        description:
+          "Récupère toutes les validations pour une tâche spécifique.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "taskId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string",
+            },
+            description: "ID de la tâche",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Liste des validations",
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/ValidationsListResponse",
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Non autorisé",
+          },
+        },
+      },
+    },
+    "/api/validation/userStory/{userStoryId}": {
+      get: {
+        tags: ["Validations"],
+        summary: "Obtenir les validations par ID de user story",
+        description:
+          "Récupère toutes les validations pour une user story spécifique.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "userStoryId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string",
+            },
+            description: "ID de la user story",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Liste des validations",
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/ValidationsListResponse",
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Non autorisé",
+          },
+        },
+      },
+    },
+    "/api/validation/sprint/{sprintId}": {
+      get: {
+        tags: ["Validations"],
+        summary: "Obtenir les validations par ID de sprint",
+        description:
+          "Récupère toutes les validations pour un sprint spécifique.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "sprintId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string",
+            },
+            description: "ID du sprint",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Liste des validations",
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/ValidationsListResponse",
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Non autorisé",
+          },
+        },
+      },
+    },
+  },
+  definitions: {
+    Validation: {
+      type: "object",
+      properties: {
+        _id: {
+          type: "string",
+          example: "60d0fe4f5311236168a109ca",
+        },
+        taskId: {
+          type: "string",
+          example: "60d0fe4f5311236168a109cb",
+        },
+        validatorId: {
+          type: "string",
+          example: "60d0fe4f5311236168a109cc",
+        },
+        status: {
+          type: "string",
+          enum: Object.values(ValidationStatus),
+          example: "VALIDATED",
+        },
+        meetingId: {
+          type: "string",
+          example: "60d0fe4f5311236168a109cd",
+        },
+        note: {
+          type: "string",
+          example: "Cette validation nécessite une discussion.",
+        },
+        createdAt: {
+          type: "string",
+          format: "date-time",
+        },
+        updatedAt: {
+          type: "string",
+          format: "date-time",
+        },
+      },
+    },
+    CreateValidationInput: {
+      type: "object",
+      required: ["taskId", "status"],
+      properties: {
+        taskId: {
+          type: "string",
+          example: "60d0fe4f5311236168a109cb",
+        },
+        status: {
+          type: "string",
+          enum: Object.values(ValidationStatus),
+          example: "VALIDATED",
+        },
+        meetingId: {
+          type: "string",
+          example: "60d0fe4f5311236168a109cd",
+        },
+        note: {
+          type: "string",
+          example: "Note optionnelle pour la validation.",
+        },
+      },
+    },
+    ValidationResponse: {
+      type: "object",
+      properties: {
+        data: {
+          $ref: "#/components/schemas/Validation",
+        },
+      },
+    },
+    ValidationsListResponse: {
+      type: "object",
+      properties: {
+        data: {
+          type: "array",
+          items: {
+            $ref: "#/components/schemas/Validation",
+          },
+        },
+      },
+    },
+  },
+}
