@@ -14,11 +14,15 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 
 | Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
 | ------ | ----- | ------------------------------------- |
+| Maali | Guide pas à pas pour SonarQube et Lizard | Gardé ; commandes exécutées par moi |
+| Maali | compose.yaml et son README | Gardé après test sur un serveur neuf (15 mesures identiques) |
+| Maali | Brouillon de ma partie du chapitre Measure | Gardé ; chiffres issus de mes exécutions |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
 | Membre | Ce que l'IA a proposé | Ce qui l'a détecté | Correction |
 | ------ | --------------------- | ------------------ | ---------- |
+| Maali | Seuil de complexité cognitive annoncé respecté (0 fonction) | Lizard signalait 2 fonctions complexes ; la règle S3776 était absente du profil par défaut | Profil Sonar way comprehensive, nouveau scan : 3 fonctions |
 
 ## Bilan (à remplir en fin de projet)
 
