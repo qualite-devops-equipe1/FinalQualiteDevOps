@@ -1,0 +1,18 @@
+Mesure,Résultat
+Réussite complète,40%
+SEQ moyen,"5,8"
+Temps médian,12
+Rang moyen sécurité,"1,2"
+Rang moyen fiabilité,"2,4"
+Rang moyen rapidité,3
+Rang moyen facilité,"3,4"
+SUS moyen,75
+"Endpoints identifiés : « oui, tous »",4
+Reprendre l'API : « oui »,5
+Frein : absence de tests,5
+Frein : conteneurisation,3
+Frein : CI/CD,3
+Frein : secrets ou URLs en dur,3
+Frein : endpoint de santé,3
+Amélioration : exemples,3
+Amélioration : pagination,3

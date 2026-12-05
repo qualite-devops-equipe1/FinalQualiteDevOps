@@ -9,6 +9,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Membre | Usage                                                       | Gardé / modifié / rejeté, et pourquoi             |
 | ------ | ----------------------------------------------------------- | ------------------------------------------------- |
 | Ikram  | Modèle de pull request (`.github/pull_request_template.md`) | Gardé ; cases adaptées à notre Definition of Done |
+| Fourat | Préparation du questionnaire                                | Modifié ; questionnaire destiné aux développeurs interrogés sur l'API plutôt qu'aux utilisateurs ordinaires |
 
 ## Measure
 
@@ -17,6 +18,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali | Guide pas à pas pour SonarQube et Lizard | Gardé ; commandes exécutées par moi |
 | Maali | compose.yaml et son README | Gardé après test sur un serveur neuf (15 mesures identiques) |
 | Maali | Brouillon de ma partie du chapitre Measure | Gardé ; chiffres issus de mes exécutions |
+| Fourat | Aide sur les formules Excel pour l'analyse du questionnaire | Gardé ; les formules générées par l'IA sont correctes |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
