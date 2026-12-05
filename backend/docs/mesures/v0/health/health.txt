@@ -1,0 +1,14 @@
+> git grep -n -i health v0-baseline -- backend/src
+(aucun résultat)
+
+> curl.exe -i http://localhost:5000/health
+HTTP/1.1 401 Unauthorized
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:5173
+Vary: Origin
+Content-Type: application/json; charset=utf-8
+Content-Length: 94
+Date: Sat, 05 Dec 2026 12:52:08 GMT
+Keep-Alive: timeout=5
+
+{"error":{"id":"9c973657-a559-4400-93aa-707cc086d912","code":4006,"message":"Token required"}}

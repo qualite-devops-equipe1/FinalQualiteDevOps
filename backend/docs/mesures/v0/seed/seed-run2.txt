@@ -1,0 +1,28 @@
+PS C:\Users\Jihen\OneDrive\Bureau\QualiteDevops\FinalQualiteDevops\v0\backend> npm run seed
+>> 
+
+> backend@1.0.0 seed
+> ts-node src/util/seed.ts
+
+[dotenv@17.2.3] injecting env (3) from .env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+Error seeding database: MongoServerError: E11000 duplicate key error collection: gestion_pfe.users index: email_1 dup key: { email: "john@example.com" }
+    at InsertOneOperation.handleOk (C:\Users\Jihen\OneDrive\Bureau\QualiteDevops\FinalQualiteDevops\v0\backend\node_modules\mongodb\src\operations\insert.ts:79:13)
+    at tryOperation (C:\Users\Jihen\OneDrive\Bureau\QualiteDevops\FinalQualiteDevops\v0\backend\node_modules\mongodb\src\operations\execute_operation.ts:290:26)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async executeOperation (C:\Users\Jihen\OneDrive\Bureau\QualiteDevops\FinalQualiteDevops\v0s\v0\backend\node_modules\mongodb\src\collection.ts:294:12) {
+  errorLabelSet: Set(0) {},
+  errorResponse: {
+    index: 0,
+    code: 11000,
+    errmsg: 'E11000 duplicate key error collection: gestion_pfe.users index: email_1 dup key: { email: "john@example.com" }',
+    keyPattern: { email: 1 },
+    keyValue: { email: 'john@example.com' }
+  },
+  index: 0,
+  code: 11000,
+  keyPattern: { email: 1 },
+  keyValue: { email: 'john@example.com' }
+}
+Disconnected from MongoDB
+PS C:\Users\Jihen\OneDrive\Bureau\QualiteDevops\FinalQualiteDevops\v0\backend> echo $LASTEXITCODE
+0
