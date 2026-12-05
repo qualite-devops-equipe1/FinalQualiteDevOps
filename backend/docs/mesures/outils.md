@@ -8,5 +8,5 @@
 | npm audit           | Audit des dépendances      | npm 10.1.0                                                                                                | I      |
 | Trivy               | Analyse des vulnérabilités | 0.70.0 (image aquasec/trivy:0.70.0)                                                                       | I      |
 | Docker              | Exécution des outils       | 29.6.2                                                                                                    | M      |
-| grep                | Recherche de localhost     | À compléter                                                                                               | F      |
-| Google Sheets       | Analyse du questionnaire   | À compléter                                                                                               | F      |
+| grep                | Recherche de localhost     | GNU grep 3.11                                                                                             | F      |
+| Google Sheets, Python | Export CSV et calcul des métriques | Google Sheets (version non précisée) ; Python 3.12.3                                                 | F      |
