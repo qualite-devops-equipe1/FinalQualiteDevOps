@@ -29,6 +29,22 @@ services:
       - -Dsonar.projectKey=api-gestion-pfe
       - -Dsonar.sources=src
 
+  analyse:
+    # Service d'analyse reproductible : docker compose run --rm analyse
+    # Gitleaks, npm audit, Trivy fs, Lizard, grep localhost (+ export SonarQube si SONAR_TOKEN)
+    build:
+      context: .
+      dockerfile: Dockerfile.analyse
+    profiles: ["analyse"] # ne démarre que sur demande
+    environment:
+      MESURE: ${MESURE:-v0}
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:-} # jamais écrit dans le dépôt
+    volumes:
+      - "../../..:/repo:ro" # dépôt complet, pour l'historique Git (Gitleaks)
+      - "${SOURCE_DIR:-../../../../v0/backend}:/code:ro" # backend mesuré : tag v0-baseline
+      - "../../docs/mesures/${MESURE:-v0}:/out" # rapports
+
 volumes:
   sonar_data:
   sonar_extensions:
