@@ -6,25 +6,26 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 
 ## Define
 
-| Membre | Usage                                                       | Gardé / modifié / rejeté, et pourquoi             |
-| ------ | ----------------------------------------------------------- | ------------------------------------------------- |
-| Ikram  | Modèle de pull request (`.github/pull_request_template.md`) | Gardé ; cases adaptées à notre Definition of Done |
+| Membre | Usage                                                       | Gardé / modifié / rejeté, et pourquoi                                                                       |
+| ------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Ikram  | Modèle de pull request (`.github/pull_request_template.md`) | Gardé ; cases adaptées à notre Definition of Done                                                           |
 | Fourat | Préparation du questionnaire                                | Modifié ; questionnaire destiné aux développeurs interrogés sur l'API plutôt qu'aux utilisateurs ordinaires |
 
 ## Measure
 
-| Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
-| ------ | ----- | ------------------------------------- |
-| Maali | Guide pas à pas pour SonarQube et Lizard | Gardé ; commandes exécutées par moi |
-| Maali | compose.yaml et son README | Gardé après test sur un serveur neuf (15 mesures identiques) |
-| Maali | Brouillon de ma partie du chapitre Measure | Gardé ; chiffres issus de mes exécutions |
-| Fourat | Aide sur les formules Excel pour l'analyse du questionnaire | Gardé ; les formules générées par l'IA sont correctes |
+| Membre | Usage                                                                                           | Gardé / modifié / rejeté, et pourquoi                                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Maali  | Guide pas à pas pour SonarQube et Lizard                                                        | Gardé ; commandes exécutées par moi                                                                                                                                 |
+| Maali  | compose.yaml et son README                                                                      | Gardé après test sur un serveur neuf (15 mesures identiques)                                                                                                        |
+| Maali  | Brouillon de ma partie du chapitre Measure                                                      | Gardé ; chiffres issus de mes exécutions                                                                                                                            |
+| Fourat | Aide sur les formules Excel pour l'analyse du questionnaire                                     | Gardé ; les formules générées par l'IA sont correctes                                                                                                               |
+| Ikram  | Aide à l'écriture des fichiers du service d'analyse (Dockerfile.analyse, analyse.sh, resume.js) | Intégré, vérifié et testé par moi sur un clone vierge le 06/12/2026 : résultats identiques aux mesures manuelles. Limite relevée au test : version de npm non figée |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
-| Membre | Ce que l'IA a proposé | Ce qui l'a détecté | Correction |
-| ------ | --------------------- | ------------------ | ---------- |
-| Maali | Seuil de complexité cognitive annoncé respecté (0 fonction) | Lizard signalait 2 fonctions complexes ; la règle S3776 était absente du profil par défaut | Profil Sonar way comprehensive, nouveau scan : 3 fonctions |
+| Membre | Ce que l'IA a proposé                                       | Ce qui l'a détecté                                                                         | Correction                                                 |
+| ------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Maali  | Seuil de complexité cognitive annoncé respecté (0 fonction) | Lizard signalait 2 fonctions complexes ; la règle S3776 était absente du profil par défaut | Profil Sonar way comprehensive, nouveau scan : 3 fonctions |
 
 ## Bilan (à remplir en fin de projet)
 
