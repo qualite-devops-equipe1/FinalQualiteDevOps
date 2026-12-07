@@ -14,7 +14,7 @@ Toutes les commandes sont lancées depuis PowerShell. `$REPO` est le dépôt et 
 | Gitleaks (historique complet) | 8.24.2                         | même commande sans `--log-opts`, rapport `gitleaks-v0.json`                                                                                                                                                                          |
 | npm audit                     | npm 10.1.0                     | `npm audit --package-lock-only --json` (depuis `$V0`), rapport `npm-audit/npm-audit-v0.json`                                                                                                                                         |
 | Trivy                         | 0.70.0                         | `docker run --rm -v "${V0}:/src:ro" -v "<sortie>:/out" aquasec/trivy:0.70.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --format json --output /out/trivy-fs-v0.json /src`                                          |
-| SonarQube                     | Community Build 26.11.0.134175 | scan de l'équipe (voir `maintenabilite.md`), export `sonarqube/sonar-issues.json`                                                                                                                                                    |
+| SonarQube                     | Community Build 26.11.0.134175 | Scan de l'équipe (Maali) ; exports `sonarqube/sonar-securite-v0.json` (`api/issues/search?impactSoftwareQualities=SECURITY`) et `sonarqube/sonar-hotspots-v0.json` (`api/hotspots/search`)                                           |
 
 ## Résultats
 
@@ -26,6 +26,7 @@ Toutes les commandes sont lancées depuis PowerShell. `$REPO` est le dépôt et 
 | Vulnérabilités hautes et critiques de l'image Docker     | ISO 5055 (sécurité)                       | Trivy     | Non mesurable : aucune image à v0                                                          | 0          | —       |
 | Vulnérabilités hautes et critiques du dépôt (`trivy fs`) | ISO 5055 (sécurité)                       | Trivy     | 27 failles (25 hautes, 2 critiques) dans 9 paquets ; 0 secret ; 0 fichier de configuration | 0          | Non     |
 | Vulnérabilités du code                                   | ISO 5055 (sécurité)                       | SonarQube | 1 (gravité mineure)                                                                        | indicateur | —       |
+| Security Hotspots (points de code à revoir)              | ISO 5055 (sécurité)                       | SonarQube | 0                                                                                          | indicateur | —       |
 
 ## Lecture
 
@@ -55,8 +56,21 @@ L'application n'a pas de Dockerfile à v0 : la vulnérabilité de l'image n'est 
 
 SonarQube relève une seule vulnérabilité dans le code (règle S5689, gravité mineure) : l'API annonce qu'elle utilise Express dans l'en-tête HTTP `X-Powered-By` (`src/app.ts`, ligne 34). Le risque est faible, mais l'information aide un attaquant à cibler les failles connues du framework. Elle se corrige en une ligne (`app.disable("x-powered-by")` ou le middleware `helmet`). Le risque principal de sécurité ne vient donc pas du code écrit par l'équipe, mais des dépendances.
 
+SonarQube ne relève aucun Security Hotspot. La vulnérabilité S5689 porte l'étiquette `former-hotspot` : dans cette version, la règle est classée comme vulnérabilité confirmée et non plus comme point à revoir. En revanche, le mot de passe de démonstration `password123` (`src/util/seed.ts`, documentation Swagger) n'est détecté ni par SonarQube, ni par Gitleaks : seule la relecture humaine de l'audit Define l'a trouvé. Les outils automatiques ne remplacent pas la revue de code.
+
 ## Limites
 
 - L'image Docker n'est pas mesurable à v0 : il n'y a pas de Dockerfile.
 - npm audit et Trivy dépendent de la date de la mesure : en v1, on compare aussi la liste des paquets concernés, pas seulement les nombres.
-- L'historique Git du dépôt commence au commit d'import : les 112 commits du projet d'origine ne
+- L'historique Git du dépôt commence au commit d'import : les 112 commits du projet d'origine ne sont pas couverts par Gitleaks.
+
+## Actions proposées pour Analyze et Improve
+
+- Ajouter une configuration Gitleaks (`.gitleaks.toml`) qui exclut les rapports d'outils de `docs/mesures/` : sans elle, le pipeline serait bloqué à tort par les 54 faux positifs.
+- Mettre à jour les dépendances vulnérables (`npm audit fix`), en commençant par mongoose, multer et zod, puis relancer les tests.
+- Désactiver l'en-tête `X-Powered-By`.
+- Retirer le mot de passe `password123` du seed et de Swagger, et le remplacer par une variable d'environnement.
+
+## Lien avec le DevOps
+
+Ces contrôles deviendront des étapes bloquantes du pipeline (Quality Gate, niveau 2) : Gitleaks à chaque push, npm audit et Trivy à chaque build. Une dépendance vulnérable ou un secret empêchera alors la fusion. Le service `docker compose run analyse` rejoue ces mesures à l'identique.
