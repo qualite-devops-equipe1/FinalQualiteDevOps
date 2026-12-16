@@ -26,6 +26,9 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Membre | Usage                                                   | Gardé / modifié / rejeté, et pourquoi                             |
 | ------ | ------------------------------------------------------- | ----------------------------------------------------------------- |
 | Ikram  | Guide de la phase Analyze et squelette du plan d'action | Gardé après relecture ; répartition à valider en réunion d'équipe |
+| Maali  | Aide au calcul et à la lecture du Pareto SonarQube | Gardé ; calcul vérifié à partir de sonar-issues.json (60 problèmes), chiffres conformes au guide |
+| Maali  | Proposition de causes pour l'Ishikawa maintenabilité | Modifié ; causes confirmées ou complétées par mes réponses sur le projet d'origine (délai, revue sans fond, ajouts successifs) |
+| Maali  | Rédaction de mes 4 lignes du plan d'action | Gardé après relecture ; cibles reprises du contrat de qualité |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
