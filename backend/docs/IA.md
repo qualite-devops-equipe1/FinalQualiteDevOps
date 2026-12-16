@@ -2,7 +2,7 @@
 
 Chaque membre ajoute une ligne par usage, dans la phase concernée : ce qui a été demandé, ce qui a été gardé, modifié ou rejeté, et pourquoi.
 
-Outil utilisé par l'équipe : Claude (Anthropic).
+Outils utilisés par l'équipe : Claude (Anthropic), Copilot (assistant de code).
 
 ## Define
 
@@ -26,6 +26,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Membre | Usage                                                   | Gardé / modifié / rejeté, et pourquoi                             |
 | ------ | ------------------------------------------------------- | ----------------------------------------------------------------- |
 | Ikram  | Guide de la phase Analyze et squelette du plan d'action | Gardé après relecture ; répartition à valider en réunion d'équipe |
+| Fourat | Vérification des preuves et ajustement du diagramme Ishikawa de flexibilité | Modifié après comparaison avec les mesures v0 ; les écarts entre temps de scénario et temps d'installation sont explicités |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
