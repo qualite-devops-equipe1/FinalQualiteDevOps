@@ -20,6 +20,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali  | Brouillon de ma partie du chapitre Measure                                                      | Gardé ; chiffres issus de mes exécutions                                                                                                                            |
 | Fourat | Aide sur les formules Excel pour l'analyse du questionnaire                                     | Gardé ; les formules générées par l'IA sont correctes                                                                                                               |
 | Ikram  | Aide à l'écriture des fichiers du service d'analyse (Dockerfile.analyse, analyse.sh, resume.js) | Intégré, vérifié et testé par moi sur un clone vierge le 06/12/2026 : résultats identiques aux mesures manuelles. Limite relevée au test : version de npm non figée |
+| Jihen | Script dora-delai.js et méthode d'estimation DORA | Gardé après vérification : relancé sur l'historique d'origine (18 PR, 27,5 h) et dates des PR #7, #8, #12 et #16 relues dans fusions-main.txt |
 
 ## Analyze
 
