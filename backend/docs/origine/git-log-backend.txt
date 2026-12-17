@@ -1,0 +1,112 @@
+﻿104c9b1 2026-03-27 Wiem Assadi update report version
+0a7df19 2026-03-26 Montaha Sakly Merge pull request #24 from 2ING-PROJECT/reportVersionsUpdates
+074c3ee 2026-03-26 Montaha Sakly report versions updates
+0ae300f 2026-03-21 Azza-Jaziri Merge pull request #23 from 2ING-PROJECT/UpdateTaskBranch
+2d852a1 2026-03-21 Azza-Jaziri done
+e711054 2026-03-20 khalilabada rapport
+b5013eb 2026-03-20 khalilabada  derniere modifications generations rapporthtml
+2576130 2026-03-17 khalilabada Am├®liorations rapport HTML
+2917f80 2026-03-16 adem chaabani Merge pull request #22 from 2ING-PROJECT/projectV2
+9f77d7e 2026-03-16 Ikram fessi fixing UpdateProject Endpoint+adding new error code
+2fa7b9b 2026-03-16 adem chaabani Merge pull request #21 from 2ING-PROJECT/projectV2
+f64cbb5 2026-03-16 Ikram fessi fixing createProject Endpoint
+65c9edb 2026-03-16 Ikram fessi Merge branch 'main' of https://github.com/2ING-PROJECT/backend
+53a65b3 2026-03-16 Ikram fessi fetching back to front
+7df316d 2026-03-16 IkramKf Merge pull request #20 from 2ING-PROJECT/feature/get-user-by-email
+b3bad7e 2026-03-15 Kachroudi Maali feat: add getUserByEmail endpoint
+4c47f33 2026-03-15 khalilabada modification rapport html en format json
+c85c459 2025-12-08 adem chaabani update README
+03ad8fd 2025-12-06 adem chaabani Merge pull request #19 from 2ING-PROJECT/meetingDoc
+c219abb 2025-12-06 EYA MANAI swagger documentation
+031f328 2025-12-05 adem chaabani Merge pull request #15 from 2ING-PROJECT/sprintv2
+1cbf76d 2025-12-05 adem chaabani Merge pull request #16 from 2ING-PROJECT/fix/create-task
+fe86fbf 2025-12-05 adem chaabani Merge pull request #13 from 2ING-PROJECT/dashboard
+ca224f5 2025-12-05 adchaa fix requirement of create validation
+bd53f9b 2025-12-04 Ikram fessi fixing sprint swagger documentation
+3d6c04f 2025-12-04 Ikram fessi cleaning the dashboard code
+fd96125 2025-12-04 Ikram fessi adding helping functions
+aeb6412 2025-12-04 adem chaabani Merge pull request #12 from 2ING-PROJECT/fix-report
+4ab3f4c 2025-12-04 adchaa rename htmlReport controller file
+06a0bba 2025-12-04 adem chaabani Merge pull request #11 from 2ING-PROJECT/dashboard
+8a517d1 2025-12-04 Ikram fessi generate dashboard swagger documentation
+8bf8e24 2025-12-04 Ikram fessi adding some dashboard endpoints
+61317ed 2025-12-03 zina-mbarek  modified controller
+9de5f74 2025-12-03 zina-mbarek  add dashboard functionality:
+1816b94 2025-12-03 adchaa migrate to local file storage
+ea760a2 2025-12-03 adchaa potential fixes for file upload
+099f3c7 2025-12-03 adchaa fix formating
+403916f 2025-12-03 adchaa renaming htmlReportService -> htmlReport.service.ts
+c37d458 2025-12-03 adchaa fix: mal formated error file
+1e9cfbb 2025-12-03 adem chaabani Merge pull request #10 from 2ING-PROJECT/sprint
+309f5c9 2025-12-03 adem chaabani Merge branch 'main' into sprint
+178f9a6 2025-12-03 adem chaabani Merge pull request #9 from 2ING-PROJECT/feature/generation_rapport_html
+e611c02 2025-12-02 Ikram fessi fixing swagger files
+a3d165c 2025-12-02 Ikram fessi adding sprints to swagger documentation
+1d19f99 2025-12-02 Ikram fessi fixing sprint controller
+8ebd74d 2025-12-02 Ikram fessi fixing app.ts file
+9373cf2 2025-12-01 khalilabada feat: implementation rapports_html
+7a6df02 2025-12-01 khalilabada feat: implementation rapports html
+1c7d785 2025-11-29 adchaa update task Done in README
+ee8df5e 2025-11-29 adem chaabani Merge pull request #8 from 2ING-PROJECT/report
+64bd4a1 2025-11-29 adchaa add env var for cloudinary
+e2ccff7 2025-11-29 adem chaabani Merge branch 'main' into report
+f1e255f 2025-11-29 nour sahlia -
+a9e330b 2025-11-29 nour sahlia Add Swagger documentation for Report module
+8753554 2025-11-29 nour sahlia feat(reports): Finalize Report Module Integration (Services, Upload)
+aa42a11 2025-11-28 nour sahlia feat: Refactor ReportVersion CRUD
+f23e093 2025-11-28 adem chaabani Merge pull request #7 from 2ING-PROJECT/tasks
+7dac2d7 2025-11-28 nour sahlia feat: Refactor ReportVersion CRUD and implement auto-versioning
+bbb3f9b 2025-11-27 nour sahlia feat: Added report service for complex report business logic
+98c5974 2025-11-27 nour sahlia feat: Added Report module (schema ,routes and controllers)
+a8f22c9 2025-11-26 Azza-Jaziri add app.use for taskHistory
+982e15e 2025-11-26 Azza-Jaziri use TaskHistoryService.createHistory in updateStatus workflow
+12ddf42 2025-11-26 Azza-Jaziri add swagger documentation for TaskHistory module
+9af39b1 2025-11-26 Azza-Jaziri add TaskHistoryController and routes for taskHistory module
+684d12f 2025-11-26 Azza-Jaziri implement task history service + add related error constants
+b7502f8 2025-11-26 Azza-Jaziri Convert task controller to class and delegate logic to task service
+45482ec 2025-11-26 Azza-Jaziri tasks done
+b5cc7b6 2025-11-26 Azza-Jaziri test Creat task
+215bf8d 2025-11-24 Ikram fessi fixing project controller
+06ceb74 2025-11-24 Ikram fessi fixing error constants file
+b556b75 2025-11-24 Ikram fessi adding sprint files
+a4654a7 2025-11-24 Ikram fessi first commit in sprint branch
+1d188c5 2025-11-23 adchaa update README
+526636f 2025-11-23 adem chaabani Merge pull request #4 from 2ING-PROJECT/feature/user-stories
+0d26f56 2025-11-23 adem chaabani Merge branch 'main' into feature/user-stories
+5cdbe1a 2025-11-23 adem chaabani Merge pull request #5 from 2ING-PROJECT/meeting
+202b7b3 2025-11-23 adem chaabani Merge branch 'main' into meeting
+945b02c 2025-11-23 adem chaabani Merge pull request #6 from 2ING-PROJECT/validation-doc
+e7586a4 2025-11-21 adchaa add validatorId when creating validation
+9ce2fc0 2025-11-20 EYA MANAI fixing get all meeting logic with a projectarray
+ab06a23 2025-11-20 EYA MANAI cheking supervisorid in the validate meeting by the supervisor
+d3506d0 2025-11-20 EYA MANAI handling user role in get all meetings
+ad1406d 2025-11-20 EYA MANAI fixing output format
+df0a71a 2025-11-20 EYA MANAI fixing the errors messages and add userstory and report  erros constraints
+0476f63 2025-11-20 EYA MANAI  fixing upadate by supervisor and student methods + fixing schedule schema logic
+e0c188d 2025-11-19 ismail Fix UserStoryController and routes, add authorization checks
+140e668 2025-11-19 adchaa fix validation docs
+a753316 2025-11-19 adchaa add validation docs
+58f2a9a 2025-11-19 ismail Add user story CRUD endpoints and Swagger documentation
+64352b5 2025-11-18 EYA MANAI schema changes and delete by id
+cee42f0 2025-11-18 EYA MANAI developping the get meeting by id controller and service
+af35944 2025-11-18 EYA MANAI creating meeting schema and schedule meeting service and controller
+269ce8d 2025-11-17 adchaa fix bug in authorization of task , sprint , userStory
+6dbe46e 2025-11-17 adchaa add errors
+1ec5303 2025-11-17 adchaa restructure the project
+cc63ded 2025-11-17 adchaa Merge branch 'project'
+f651fbe 2025-11-17 adchaa change file naming
+d0412d1 2025-11-16 zina-mbarek project API +swagger for it
+bb5e463 2025-11-16 adem chaabani Merge pull request #2 from 2ING-PROJECT/validation-endpoints
+89ce004 2025-11-16 adchaa optimize and add await to promise of authorization
+dad83a4 2025-11-15 adchaa add roleGuard for validation
+7732525 2025-11-15 adchaa validation-endpoints
+3619728 2025-11-08 adchaa validation and meeting schemas changes
+6e97f11 2025-11-02 adchaa auth middlewares
+1a2dc19 2025-11-02 adchaa models
+a0b4179 2025-10-31 adchaa types for typescript
+d2a49b9 2025-10-31 adchaa migrate to typescript
+83c970e 2025-10-24 Adem Chaabani new error format
+10f554d 2025-10-09 adchaa fix validation
+592a5da 2025-10-09 adchaa change expiration of jwt
+b18534d 2025-10-09 adchaa auth implementation
+29fb656 2025-09-12 adchaa init

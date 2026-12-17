@@ -78,7 +78,7 @@ Aucun bug bloquant ou critique, mais le contrat exige 0 bug : il n'est pas attei
 Preuve : `sonarqube/sonar-issues.json`.
 
 ## DORA
-Les 4 indicateurs DORA ne sont pas mesurables à v0 : le projet n'a jamais été déployé, son code n'existait que sur GitHub.
+Les 4 indicateurs sont estimés depuis l'historique Git d'origine : voir [dora.md](dora.md). Résumé : 0 mise en service, délai médian de 27,5 heures, 11 % de livraisons problématiques, environ 6 jours de rétablissement.
 
 ## Limites
 - L'absence de bug détecté dans le code métier ne prouve pas l'absence de défaut : il n'existe aucun test.

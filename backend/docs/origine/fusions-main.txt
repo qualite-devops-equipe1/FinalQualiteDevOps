@@ -1,0 +1,20 @@
+﻿0a7df19 2026-03-26 16:29:30 +0100 Merge pull request #24 from 2ING-PROJECT/reportVersionsUpdates
+0ae300f 2026-03-21 05:36:16 +0100 Merge pull request #23 from 2ING-PROJECT/UpdateTaskBranch
+2917f80 2026-03-16 03:18:23 +0100 Merge pull request #22 from 2ING-PROJECT/projectV2
+2fa7b9b 2026-03-16 03:01:39 +0100 Merge pull request #21 from 2ING-PROJECT/projectV2
+65c9edb 2026-03-16 00:10:18 +0100 Merge branch 'main' of https://github.com/2ING-PROJECT/backend
+03ad8fd 2025-12-06 00:36:38 +0100 Merge pull request #19 from 2ING-PROJECT/meetingDoc
+031f328 2025-12-05 10:03:17 +0100 Merge pull request #15 from 2ING-PROJECT/sprintv2
+1cbf76d 2025-12-05 10:03:10 +0100 Merge pull request #16 from 2ING-PROJECT/fix/create-task
+fe86fbf 2025-12-05 10:02:54 +0100 Merge pull request #13 from 2ING-PROJECT/dashboard
+aeb6412 2025-12-04 19:44:27 +0100 Merge pull request #12 from 2ING-PROJECT/fix-report
+06a0bba 2025-12-04 18:12:31 +0100 Merge pull request #11 from 2ING-PROJECT/dashboard
+1e9cfbb 2025-12-03 13:28:25 +0100 Merge pull request #10 from 2ING-PROJECT/sprint
+178f9a6 2025-12-03 13:24:39 +0100 Merge pull request #9 from 2ING-PROJECT/feature/generation_rapport_html
+ee8df5e 2025-11-29 16:36:21 +0100 Merge pull request #8 from 2ING-PROJECT/report
+f23e093 2025-11-28 19:25:13 +0100 Merge pull request #7 from 2ING-PROJECT/tasks
+526636f 2025-11-23 11:00:05 +0100 Merge pull request #4 from 2ING-PROJECT/feature/user-stories
+5cdbe1a 2025-11-23 10:57:22 +0100 Merge pull request #5 from 2ING-PROJECT/meeting
+945b02c 2025-11-23 10:56:27 +0100 Merge pull request #6 from 2ING-PROJECT/validation-doc
+cc63ded 2025-11-17 06:20:39 +0100 Merge branch 'project'
+bb5e463 2025-11-16 18:43:16 +0100 Merge pull request #2 from 2ING-PROJECT/validation-endpoints
