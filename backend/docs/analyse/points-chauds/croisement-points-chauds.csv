@@ -1,0 +1,20 @@
+fichier,modifications,problemes_sonarqube,autre_defaut_mesure
+src/app.ts,23,2,vulnérabilité S5689
+src/controllers/report.controller.ts,9,2,
+src/services/meeting.service.ts,8,8,complexité 26
+src/controllers/meeting.controller.ts,8,2,
+src/routers/report.routes.ts,8,1,
+src/services/task.service.ts,7,1,
+src/services/htmlReport.service.ts,6,8,
+src/services/report.service.ts,6,2,
+src/controllers/project.controller.ts,5,9,complexité 17
+src/controllers/dashboard.controller.ts,4,8,
+src/controllers/sprint.controller.ts,3,5,complexité 22
+src/util/seed.ts,3,2,bug S9383
+src/schemas/meeting.schema.ts,3,2,
+src/controllers/auth.controller.ts,3,1,
+src/middlewares/multer.middleware.ts,2,3,
+src/services/taskHistory.service.ts,2,1,
+src/middlewares/auth.middleware.ts,1,1,
+src/services/user.service.ts,1,1,
+src/swagger/swagger.manager.ts,1,1,
