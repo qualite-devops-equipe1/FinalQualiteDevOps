@@ -30,6 +30,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali  | Aide au calcul et à la lecture du Pareto SonarQube | Gardé ; calcul vérifié à partir de sonar-issues.json (60 problèmes), chiffres conformes au guide |
 | Maali  | Proposition de causes pour l'Ishikawa maintenabilité | Modifié ; causes confirmées ou complétées par mes réponses sur le projet d'origine (délai, revue sans fond, ajouts successifs) |
 | Maali  | Rédaction de mes 4 lignes du plan d'action | Gardé après relecture ; cibles reprises du contrat de qualité |
+| Fourat | Vérification des preuves et rédaction | Modifié après comparaison avec les mesures v0 et les analyses ajoutées sur `develop` ; les thèmes libres sont reliés à des causes de processus présentées comme hypothèses |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
