@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -23,15 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
+
       - name: Installer les dépendances (lockfile strict)
         run: npm ci
+
       - name: Compiler TypeScript
         run: npm run build
+
       - name: Publier l'artefact de build
         uses: actions/upload-artifact@v4
         with:
@@ -39,11 +44,12 @@ jobs:
           path: backend/dist
           if-no-files-found: error
 
-    tests:
+  tests:
     name: Tests
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Marqueur (remplacé par Jest dans la PR test)
         run: 'echo "Aucun test avant la PR 2 : ce job sera remplacé par npm test."'
