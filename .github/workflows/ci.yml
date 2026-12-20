@@ -39,10 +39,11 @@ jobs:
           path: backend/dist
           if-no-files-found: error
 
-  tests:
+    tests:
     name: Tests
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Marqueur (remplacé par Jest dans la PR test)
         run: 'echo "Aucun test avant la PR 2 : ce job sera remplacé par npm test."'
