@@ -37,6 +37,10 @@ Chaque ligne relie un défaut mesuré en v0 à sa cause racine (Ishikawa) et à 
 
 | Défaut | Métrique témoin (v0) | Cause racine | Action | Chantier d'Improve | Cible | Responsable |
 | ------ | -------------------- | ------------ | ------ | ------------------ | ----- | ----------- |
+| Configuration liée à l'environnement | 7 occurrences de `localhost` dans 5 fichiers — [flexibilite.md](../mesures/v0/flexibilite.md) | Absence de convention de configuration externalisée et de contrôle systématique (**hypothèse**) | Externaliser les hôtes et URLs par environnement ; ajouter un contrôle au Quality Gate | 4.6 Infrastructure as Code / Quality Gate | 0 hôte d'exécution `localhost` codé en dur | Fourat |
+| Installation non reproductible | `docker compose up` impossible : aucun Compose applicatif — [flexibilite.md](../mesures/v0/flexibilite.md) | Packaging applicatif absent du parcours de livraison (**hypothèse**) | Conteneuriser l'API et documenter le démarrage depuis un clone vierge | 4.4 Conteneurisation | Démarrage de l'application par `docker compose up` | Fourat |
+| Aucun parcours de déploiement vérifiable | 0 mise en service ; `/health` absent — [dora.md](../mesures/v0/dora.md), [fiabilite.md](../mesures/v0/fiabilite.md) | Pas de cible staging ni de smoke test après livraison (**hypothèse**) | Déployer sur staging et exécuter un smoke test `/health` après chaque déploiement | 4.5 Déploiement continu | 100 % de smoke tests staging réussis | Fourat (pipeline), Jihen (`/health`) |
+| Réussite autonome du scénario sous le seuil | 2/5 (40 %) ; SUS 75/100 ; SEQ 5,8/7 — [qualite-utilisation.md](../mesures/v0/qualite-utilisation.md) | Les retours d'usage ne sont pas encore vérifiés par une nouvelle mesure après amélioration (**hypothèse**) | Rejouer le même questionnaire et le même scénario sur staging ; analyser les réponses libres et traiter les frictions prioritaires | Mesure v1 du questionnaire | Au moins 5 réponses ; réussite ≥ 80 %, SUS ≥ 68/100, SEQ ≥ 5,5/7 | Fourat |
 
 ## Couverture des 7 chantiers d'Improve (vérifiée par Ikram)
 
