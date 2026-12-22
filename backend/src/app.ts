@@ -32,6 +32,7 @@ import { userStoriesSwagger } from "./swagger/modules/userStories.swagger"
 import { reportsSwagger } from "./swagger/modules/report.swagger"
 
 const app = express()
+app.disable("x-powered-by")
 
 swaggerManager.registerModule("Projects", projectsSwagger)
 swaggerManager.registerModule("Validations", validationSwagger)
