@@ -37,7 +37,7 @@ export const reportsSwagger: SwaggerModule = {
         tags: ["Reports (Uploaded Versions)"],
         summary: "Upload a Report (Create a new version)",
         description:
-          "Uploads a report file for the authenticated student. The project is inferred from the user's account.",
+          "Uploads a PDF report for the authenticated student. In Swagger UI: authenticate first with POST /api/auth/login, click Authorize, enter Bearer <token>, then choose a PDF in reportFile and execute the request.",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -54,6 +54,7 @@ export const reportsSwagger: SwaggerModule = {
                   notes: {
                     type: "string",
                     description: "Optional notes for the report.",
+                    example: "Version finale du rapport de stage",
                   },
                 },
                 required: ["reportFile"],
@@ -67,6 +68,15 @@ export const reportsSwagger: SwaggerModule = {
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/ReportResponse" },
+                example: {
+                  data: {
+                    _id: "507f1f77bcf86cd799439012",
+                    versionNumber: 1,
+                    originalFileName: "rapport-final.pdf",
+                    fileUrl: "http://api.example.test/api/reports/report-file/reportFile-1700000000-123.pdf",
+                    notes: "Version finale du rapport de stage",
+                  },
+                },
               },
             },
           },

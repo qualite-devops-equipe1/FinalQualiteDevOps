@@ -1,6 +1,7 @@
 import swaggerJSDoc from "swagger-jsdoc"
 import swaggerUi from "swagger-ui-express"
 import { swaggerManager } from "./swagger.manager"
+import { env } from "../config/env"
 
 const swaggerOptions: swaggerJSDoc.Options = {
   definition: {
@@ -16,7 +17,7 @@ const swaggerOptions: swaggerJSDoc.Options = {
     },
     servers: [
       {
-        url: "http://localhost:3000",
+        url: env.SWAGGER_SERVER_URL,
         description: "Serveur de développement",
       },
     ],

@@ -8,6 +8,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   MONGODB_URI: z.url(),
   JWT_SECRET: z.string(),
+  CORS_ORIGIN: z.url(),
+  API_BASE_URL: z.url(),
+  SWAGGER_SERVER_URL: z.url(),
 })
 
 const _env = envSchema.safeParse(process.env)

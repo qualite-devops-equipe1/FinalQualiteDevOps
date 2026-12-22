@@ -4,6 +4,7 @@ import { AuthRequest } from "../middlewares/auth.middleware"
 import reportService from "../services/report.service"
 import { HttpError } from "../util/httpError"
 import errors from "../util/errorsContants"
+import { env } from "../config/env"
 
 class ReportController {
   // bech nista3mil claudinary li storage
@@ -16,7 +17,7 @@ class ReportController {
       const userId = req.user?.id as string
       const notes = req.body.notes
       const originalname=  req.file.originalname
-      const filePath = `http://localhost:3000/api/reports/report-file/${req.file.filename}` // TODO: hard coded url
+      const filePath = `${env.API_BASE_URL}/api/reports/report-file/${req.file.filename}`
       const report = await reportService.uploadReport(userId, filePath,notes,originalname)
       res.status(201).json({ data: report })
     } catch (error) {

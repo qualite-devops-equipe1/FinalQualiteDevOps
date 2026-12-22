@@ -41,7 +41,7 @@ export const authSwagger: SwaggerModule = {
         tags: ["Authentication"],
         summary: "User login",
         description:
-          "Authenticates a user and returns a JWT token + refresh token stored in a cookie",
+          "Authenticates a user and returns a JWT bearer token. In Swagger UI, click Authorize and enter the returned token as Bearer <token> before calling protected endpoints.",
         requestBody: {
           required: true,
           content: {
@@ -56,6 +56,14 @@ export const authSwagger: SwaggerModule = {
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/LoginResponse" },
+                example: {
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
+                  user: {
+                    _id: "507f1f77bcf86cd799439011",
+                    email: "john.doe@example.com",
+                    role: "ETUDIANT",
+                  },
+                },
               },
             },
           },

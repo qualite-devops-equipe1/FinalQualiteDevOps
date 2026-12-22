@@ -30,6 +30,7 @@ export interface SwaggerRequestBody {
   content: {
     [mediaType: string]: {
       schema: SwaggerSchema
+      example?: any
     }
   }
 }
@@ -43,6 +44,7 @@ export interface SwaggerResponse {
   content?: {
     [mediaType: string]: {
       schema: SwaggerSchema
+      example?: any
     }
   }
 }
