@@ -31,6 +31,11 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali  | Proposition de causes pour l'Ishikawa maintenabilité | Modifié ; causes confirmées ou complétées par mes réponses sur le projet d'origine (délai, revue sans fond, ajouts successifs) |
 | Maali  | Rédaction de mes 4 lignes du plan d'action | Gardé après relecture ; cibles reprises du contrat de qualité |
 
+## Improve
+
+| Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
+| ------ | ----- | ------------------------------------- |
+
 ## Erreur de l'IA rattrapée par l'outillage
 
 | Membre | Ce que l'IA a proposé                                       | Ce qui l'a détecté                                                                         | Correction                                                 |
