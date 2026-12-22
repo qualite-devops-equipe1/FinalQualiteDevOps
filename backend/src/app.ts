@@ -32,6 +32,7 @@ import { userStoriesSwagger } from "./swagger/modules/userStories.swagger"
 import { reportsSwagger } from "./swagger/modules/report.swagger"
 
 const app = express()
+app.disable("x-powered-by")
 
 swaggerManager.registerModule("Projects", projectsSwagger)
 swaggerManager.registerModule("Validations", validationSwagger)
@@ -44,6 +45,7 @@ swaggerManager.registerModule("Dashboard", dashboardSwagger)
 swaggerManager.registerModule("Meetings", meetingSwagger)
 swaggerManager.registerModule("User Stories", userStoriesSwagger)
 swaggerManager.registerModule("Reports", reportsSwagger)
+import healthRouter from "./routers/health.routes"
 
 const fullSpec = getFullSwaggerSpec()
 
@@ -79,7 +81,7 @@ app.use(cors({
 }))
 app.use(express.json())
 app.use(cookieParser())
-
+app.use("/health", healthRouter)
 app.use("/api/auth", authRouter)
 
 app.use(authMiddleware)

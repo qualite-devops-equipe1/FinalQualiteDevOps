@@ -49,9 +49,9 @@ Chaque ligne relie un défaut mesuré en v0 à sa cause racine (Ishikawa) et à 
 | --------------------------------- | ------------------------------- |
 | 4.1 Workflow Git et collaboration |                                 |
 | 4.2 Tests automatisés             |                                 |
-| 4.3 Intégration continue          | Publication de l'image GHCR |
-| 4.4 Conteneurisation              | Dockerfile multi-stage, Compose, volumes et configuration externalisée |
-| 4.5 Déploiement continu           | Déploiement staging, Swagger et remesure du scénario |
+| 4.3 Intégration continue          |                                 |
+| 4.4 Conteneurisation              |                                 |
+| 4.5 Déploiement continu           |                                 |
 | 4.6 Infrastructure as Code        |                                 |
 | 4.7 DevSecOps                     |                                 |
 
