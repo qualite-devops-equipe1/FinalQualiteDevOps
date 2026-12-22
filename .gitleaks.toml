@@ -1,0 +1,9 @@
+# Règles par défaut + exclusion des rapports de mesure.
+# Ces rapports contiennent des identifiants qui ressemblent à des clés d'API
+# (54 faux positifs relevés en v0, voir backend/docs/mesures/v0/securite.md).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Rapports generes par les outils de mesure"
+paths = ['''backend/docs/mesures/''']
