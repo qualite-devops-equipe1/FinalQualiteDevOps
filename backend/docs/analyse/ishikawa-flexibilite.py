@@ -31,9 +31,10 @@ ax.annotate(
 cards = [
     {
         "xy": (0.45, 7.2),
-        "title": "MÉTHODE",
-        "body": "7 localhost / 5 fichiers\nCompose applicatif absent\nStandard de configuration absent (hyp.)",
+        "title": "MÉTHODE — CAUSE RACINE",
+        "body": "7 localhost / 5 fichiers\nConfiguration non externalisée\nCause de processus retenue (hyp.)",
         "anchor": (2.5, 5.02),
+        "root_cause": True,
     },
     {
         "xy": (4.65, 7.2),
@@ -73,11 +74,13 @@ for card in cards:
     x, y = card["xy"]
     is_upper = y > 5
     edge_y = y if is_upper else y + card_height
+    edge_color = "#b03a2e" if card.get("root_cause") else "#7f8c8d"
+    face_color = "#fff2e6" if card.get("root_cause") else "#f8f9fa"
     ax.plot(
         [card["anchor"][0], x + card_width / 2],
         [card["anchor"][1], edge_y],
-        color="#7f8c8d",
-        linewidth=1.6,
+        color=edge_color,
+        linewidth=2.4 if card.get("root_cause") else 1.6,
         zorder=1,
     )
     ax.add_patch(
@@ -86,9 +89,9 @@ for card in cards:
             card_width,
             card_height,
             boxstyle="round,pad=0.08,rounding_size=0.08",
-            linewidth=1.2,
-            edgecolor="#7f8c8d",
-            facecolor="#f8f9fa",
+            linewidth=2.4 if card.get("root_cause") else 1.2,
+            edgecolor=edge_color,
+            facecolor=face_color,
             zorder=2,
         )
     )
@@ -100,7 +103,7 @@ for card in cards:
         va="center",
         fontsize=11,
         fontweight="bold",
-        color="#1f4e79",
+        color="#9c2c24" if card.get("root_cause") else "#1f4e79",
         zorder=3,
     )
     ax.text(
