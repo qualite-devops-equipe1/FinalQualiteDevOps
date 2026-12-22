@@ -28,6 +28,16 @@ Please read the [CONTRIBUTING.md](CONTRIBUTING.md) file before starting to work 
 2.  Copy the content of `.env.example` into the `.env` file.
 3.  Modify the environment variables in the `.env` file according to your setup.
 
+The required variables are documented in `.env.example`. For a complete local
+environment with MongoDB, copy that file to `.env` and run:
+
+```bash
+docker compose up --build
+```
+
+The API is then available at the configured `API_BASE_URL` and its Swagger
+documentation at `SWAGGER_SERVER_URL/api-docs`.
+
 ## Running the project
 
 To start the server in development mode with automatic reload, use the command:

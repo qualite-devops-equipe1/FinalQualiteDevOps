@@ -35,6 +35,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 
 | Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
 | ------ | ----- | ------------------------------------- |
+| Fourat | Proposition du Dockerfile multi-stage, de Compose, des workflows GHCR/staging, de l'externalisation des URLs et des exemples Swagger | Conservés puis adaptés au build TypeScript, aux dépendances natives de `bcrypt`, au stockage `uploads`, à l'exécution non-root et aux secrets de déploiement ; build Docker et configuration Compose vérifiés |
 
 ## Erreur de l'IA rattrapée par l'outillage
 

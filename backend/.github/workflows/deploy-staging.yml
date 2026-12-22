@@ -1,0 +1,38 @@
+name: Deploy staging
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Publish Docker image]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare staging environment
+        env:
+          STAGING_ENV: ${{ secrets.STAGING_ENV }}
+        run: printf '%s\n' "$STAGING_ENV" > .env.staging
+      - name: Deploy image on staging
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          STAGING_PATH: ${{ secrets.STAGING_PATH }}
+          STAGING_SSH_KEY: /tmp/staging_key
+          STAGING_ENV_FILE: .env.staging
+          IMAGE_NAME: ghcr.io/qualite-devops-equipe1/finalqualitedevops
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "${{ secrets.STAGING_KNOWN_HOSTS }}" >> "$HOME/.ssh/known_hosts"
+          printf '%s\n' "${{ secrets.STAGING_SSH_KEY }}" > "$STAGING_SSH_KEY"
+          chmod 600 "$STAGING_SSH_KEY"
+          ./scripts/deploy.sh

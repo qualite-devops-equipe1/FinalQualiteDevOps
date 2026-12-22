@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-gestion_pfe}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-change-me}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      target: runtime
+    image: ${IMAGE_NAME:-api-gestion-pfe}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-change-me}@mongo:27017/${MONGO_DATABASE:-gestion_pfe}?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN must be set in .env}
+      API_BASE_URL: ${API_BASE_URL:?API_BASE_URL must be set in .env}
+      SWAGGER_SERVER_URL: ${SWAGGER_SERVER_URL:?SWAGGER_SERVER_URL must be set in .env}
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - report-uploads:/app/uploads
+
+volumes:
+  mongo-data:
+  report-uploads:

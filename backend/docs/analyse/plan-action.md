@@ -37,6 +37,11 @@ Chaque ligne relie un défaut mesuré en v0 à sa cause racine (Ishikawa) et à 
 
 | Défaut | Métrique témoin (v0) | Cause racine | Action | Chantier d'Improve | Cible | Responsable |
 | ------ | -------------------- | ------------ | ------ | ------------------ | ----- | ----------- |
+| Image de production absente | Aucun Dockerfile ni image ; taille non mesurable — [flexibilite.md](../mesures/v0/flexibilite.md) | Aucun packaging séparant compilation et exécution (**constat**) | Dockerfile multi-stage : compilation `tsc`, dépendances de production uniquement dans le runtime et exécution non-root | 4.4 Conteneurisation | Image exécutable ; taille réduite de 236,1 Mo à 89,3 Mo | Fourat |
+| Démarrage non reproductible | `docker compose up` impossible : aucun Compose applicatif — [flexibilite.md](../mesures/v0/flexibilite.md) | Aucun environnement applicatif décrit pour un poste vierge (**constat**) | Compose pour l'API, MongoDB, volumes persistants et `.env.example` pour les variables requises | 4.4 Conteneurisation | Démarrage complet par `docker compose up --build` en une commande | Fourat |
+| Configuration liée à l'environnement | 7 occurrences de `localhost` dans 5 fichiers — [flexibilite.md](../mesures/v0/flexibilite.md) | Absence de convention de configuration externalisée (**hypothèse**) | Externaliser CORS, URL des fichiers de rapport et URL Swagger dans des variables d'environnement | 4.4 Conteneurisation | 0 URL d'exécution codée en dur dans `src/` | Fourat |
+| Publication et déploiement non industrialisés | 0 mise en service ; aucun pipeline de publication — [dora.md](../mesures/v0/dora.md) | Aucune chaîne de livraison automatisée (**constat**) | Publier l'image taguée SHA dans GHCR sur `main`, puis appeler `scripts/deploy.sh` depuis le workflow de staging | 4.3 Intégration continue, 4.5 Déploiement continu | Image publiée et déploiement staging automatisé | Fourat |
+| Réussite autonome du scénario sous le seuil | 2/5 (40 %) ; SUS 75/100 ; SEQ 5,8/7 — [qualite-utilisation.md](../mesures/v0/qualite-utilisation.md) | Les difficultés d'usage ne sont pas encore vérifiées après correction (**hypothèse**) | Documenter la connexion, le bearer token et le dépôt d'un PDF dans Swagger ; rejouer ensuite le scénario et le questionnaire sur staging | 4.5 Déploiement continu | Au moins 5 réponses ; réussite ≥ 80 %, SUS ≥ 68/100, SEQ ≥ 5,5/7 | Fourat |
 
 ## Couverture des 7 chantiers d'Improve (vérifiée par Ikram)
 
@@ -44,9 +49,9 @@ Chaque ligne relie un défaut mesuré en v0 à sa cause racine (Ishikawa) et à 
 | --------------------------------- | ------------------------------- |
 | 4.1 Workflow Git et collaboration |                                 |
 | 4.2 Tests automatisés             |                                 |
-| 4.3 Intégration continue          |                                 |
-| 4.4 Conteneurisation              |                                 |
-| 4.5 Déploiement continu           |                                 |
+| 4.3 Intégration continue          | Publication de l'image GHCR |
+| 4.4 Conteneurisation              | Dockerfile multi-stage, Compose, volumes et configuration externalisée |
+| 4.5 Déploiement continu           | Déploiement staging, Swagger et remesure du scénario |
 | 4.6 Infrastructure as Code        |                                 |
 | 4.7 DevSecOps                     |                                 |
 
