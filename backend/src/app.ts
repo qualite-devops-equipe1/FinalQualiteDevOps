@@ -32,6 +32,7 @@ import { userStoriesSwagger } from "./swagger/modules/userStories.swagger"
 import { reportsSwagger } from "./swagger/modules/report.swagger"
 
 const app = express()
+app.disable("x-powered-by")
 
 swaggerManager.registerModule("Projects", projectsSwagger)
 swaggerManager.registerModule("Validations", validationSwagger)
@@ -72,12 +73,14 @@ app.get("/api-docs/modules", (req, res) => {
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(fullSpec, swaggerOptions))
 
 // app.use(cors())
-app.use(cors({
-  origin: 'http://localhost:5173',  
-  credentials: true,                 
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
-}))
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  }),
+)
 app.use(express.json())
 app.use(cookieParser())
 
