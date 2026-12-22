@@ -57,7 +57,8 @@ export const authSwagger: SwaggerModule = {
               "application/json": {
                 schema: { $ref: "#/components/schemas/LoginResponse" },
                 example: {
-                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
+                  token:
+                    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
                   user: {
                     _id: "507f1f77bcf86cd799439011",
                     email: "john.doe@example.com",
@@ -127,7 +128,8 @@ export const authSwagger: SwaggerModule = {
       get: {
         tags: ["Authentication"],
         summary: "Get a user by email",
-        description: "Returns a user account by email. Authentication required.",
+        description:
+          "Returns a user account by email. Authentication required.",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -180,7 +182,7 @@ export const authSwagger: SwaggerModule = {
           format: "email",
           example: "john.doe@example.com",
         },
-        password: { type: "string", example: "password123" },
+        password: { type: "string", example: "<mot-de-passe>" },
         role: {
           type: "string",
           enum: ["ETUDIANT", "ENCADRANT_UNIVERSITAIRE", "ENCADRANT_ENTREPRISE"],
@@ -198,7 +200,7 @@ export const authSwagger: SwaggerModule = {
           format: "email",
           example: "john.doe@example.com",
         },
-        password: { type: "string", example: "password123" },
+        password: { type: "string", example: "<mot-de-passe>" },
       },
     },
 

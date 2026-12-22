@@ -24,7 +24,11 @@ const upsert = { upsert: true, new: true, setDefaultsOnInsert: true }
 async function seedDatabase() {
   await mongoose.connect(env.MONGODB_URI)
   try {
-    const hashedPassword = await bcrypt.hash("password123", 10)
+    const seedPassword = process.env.SEED_PASSWORD
+    if (!seedPassword) {
+      throw new Error("SEED_PASSWORD manquant : voir .env.example")
+    }
+    const hashedPassword = await bcrypt.hash(seedPassword, 10)
 
     const student = (await User.findOneAndUpdate(
       { email: "john@example.com" },
