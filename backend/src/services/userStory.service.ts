@@ -1,73 +1,19 @@
-import { Types } from "mongoose"
 import { UserStory } from "../models/userStory"
 import { Sprint } from "../models/sprint"
 import { HttpError } from "../util/httpError"
 import errors from "../util/errorsContants"
+import { sprintAccessPipeline, userStoryAccessPipeline } from "../util/projectAccess"
 
 class UserStoryService {
   async isAuthorizedForSprint(userId: string, sprintId: string) {
-    const sprint = await Sprint.aggregate([
-      {
-        $match: { _id: new Types.ObjectId(sprintId) },
-      },
-      {
-        $lookup: {
-          from: "projects",
-          localField: "projectId",
-          foreignField: "_id",
-          as: "project",
-        },
-      },
-      { $unwind: "$project" },
-      {
-        $match: {
-          $or: [
-            { "project.student": new Types.ObjectId(userId) },
-            { "project.companySupervisor": new Types.ObjectId(userId) },
-            { "project.academicSupervisor": new Types.ObjectId(userId) },
-          ],
-        },
-      },
-    ])
-
+    const sprint = await Sprint.aggregate(sprintAccessPipeline(userId, sprintId))
     return sprint.length > 0
   }
 
   async isAuthorizedForUserStory(userId: string, userStoryId: string) {
-    const found = await UserStory.aggregate([
-      {
-        $match: { _id: new Types.ObjectId(userStoryId) },
-      },
-      {
-        $lookup: {
-          from: "sprints",
-          localField: "sprintId",
-          foreignField: "_id",
-          as: "sprint",
-        },
-      },
-      { $unwind: "$sprint" },
-      {
-        $lookup: {
-          from: "projects",
-          localField: "sprint.projectId",
-          foreignField: "_id",
-          as: "project",
-        },
-      },
-      { $unwind: "$project" },
-      {
-        $match: {
-          $or: [
-            { "project.student": new Types.ObjectId(userId) },
-            { "project.companySupervisor": new Types.ObjectId(userId) },
-            { "project.academicSupervisor": new Types.ObjectId(userId) },
-          ],
-        },
-      },
-      { $project: { _id: 1 } },
-    ])
-
+    const found = await UserStory.aggregate(
+      userStoryAccessPipeline(userId, userStoryId),
+    )
     return found.length > 0
   }
 
