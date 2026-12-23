@@ -5,6 +5,7 @@ import { User } from "../models/user"
 import taskService from "./task.service"
 import { HttpError } from "../util/httpError"
 import errors from "../util/errorsContants"
+import { TaskStatus } from "../models/enums"
 
 class TaskHistoryService {
   async createHistory(
@@ -30,8 +31,8 @@ class TaskHistoryService {
 
     const history = await TaskHistory.create({
       taskId,
-      fromStatus,
-      toStatus,
+      fromStatus: fromStatus as TaskStatus,
+      toStatus: toStatus as TaskStatus,
       changedBy,
       reason: reason ?? `Status changed from ${fromStatus} to ${toStatus}`,
     })
