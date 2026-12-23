@@ -11,7 +11,35 @@ import errors from "../util/errorsContants"
 import { User } from "../models/user"
 import { roleGuard } from "../middlewares/roleGuard.middleware"
 
+type MeetingRef = NonNullable<TscheduleMeetingSchema["refs"]>[number]
+
+// Pour chaque type de référence : où chercher et quelle erreur lever s'il n'existe pas
+const REFERENCE_RULES: Record<
+  string,
+  { exists: (id: string) => Promise<unknown>; notFoundMessage: string } | undefined
+> = {
+  [RefModel.UserStory]: {
+    exists: (id) => UserStory.findById(id),
+    notFoundMessage: errors.VALIDATION.USER_STORY_NOT_FOUND.message,
+  },
+  [RefModel.Task]: {
+    exists: (id) => Task.findById(id),
+    notFoundMessage: errors.VALIDATION.TASK_NOT_FOUND.message,
+  },
+  [RefModel.ReportVersion]: {
+    exists: (id) => ReportVersion.findById(id),
+    notFoundMessage: errors.VALIDATION.REPORT_NOT_FOUND.message,
+  },
+}
+
 class MeetingService {
+  private async assertReferenceExists(ref: MeetingRef) {
+    const rule = REFERENCE_RULES[ref.referredToModel]
+    if (rule && !(await rule.exists(ref.referredToId))) {
+      throw new Error(rule.notFoundMessage)
+    }
+  }
+
   async scheduleMeeting(data: TscheduleMeetingSchema, plannedBy: string) {
     const project = await Project.findOne({
       _id: data.projectId,
@@ -20,25 +48,8 @@ class MeetingService {
     if (!project) {
       throw new Error("Project not found ")
     }
-    if (data.refs && data.refs.length > 0) {
-      for (const ref of data.refs) {
-        if (ref.referredToModel === RefModel.UserStory) {
-          const userStory = await UserStory.findById(ref.referredToId)
-          if (!userStory)
-            throw new Error(errors.VALIDATION.USER_STORY_NOT_FOUND.message)
-        }
-
-        if (ref.referredToModel === RefModel.Task) {
-          const task = await Task.findById(ref.referredToId)
-          if (!task) throw new Error(errors.VALIDATION.TASK_NOT_FOUND.message)
-        }
-
-        if (ref.referredToModel === RefModel.ReportVersion) {
-          const report = await ReportVersion.findById(ref.referredToId)
-          if (!report)
-            throw new Error(errors.VALIDATION.REPORT_NOT_FOUND.message)
-        }
-      }
+    for (const ref of data.refs ?? []) {
+      await this.assertReferenceExists(ref)
     }
 
     const meeting = await Meeting.create({ ...data, plannedBy })

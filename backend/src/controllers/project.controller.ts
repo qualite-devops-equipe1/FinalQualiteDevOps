@@ -1,4 +1,5 @@
 import e, { Response, NextFunction } from "express"
+import { Types } from "mongoose"
 import { AuthRequest } from "../middlewares/auth.middleware"
 import { Project } from "../models/project"
 import { User } from "../models/user"
@@ -9,6 +10,53 @@ import {
   TupdateProjectSchema,
 } from "../schemas/project.schema"
 import { ProjectState } from "../models/enums" 
+
+type ProjectUpdate = {
+  title?: string
+  description?: string
+  startDate?: string
+  endDate?: string
+  state?: string
+}
+
+const buildProjectUpdate = (body: TupdateProjectSchema): ProjectUpdate => {
+  const { title, description, startDate, endDate, state } = body
+  const updateData: ProjectUpdate = {}
+
+  if (title !== undefined) updateData.title = title
+  if (description !== undefined) updateData.description = description
+  if (startDate !== undefined) updateData.startDate = startDate
+  if (endDate !== undefined) updateData.endDate = endDate
+  if (state !== undefined) updateData.state = state
+
+  return updateData
+}
+
+const assertCanReactivate = async (
+  project: { _id: Types.ObjectId; state?: string | null },
+  newState: string | undefined,
+  studentId: string,
+) => {
+  if (newState !== ProjectState.ACTIVE || project.state !== ProjectState.ARCHIVED) {
+    return
+  }
+
+  const existingActiveProject = await Project.findOne({
+    student: studentId,
+    state: ProjectState.ACTIVE,
+    _id: { $ne: project._id },
+  })
+  if (existingActiveProject) {
+    throw new HttpError(400, errors.PROJECT.CANNOT_REACTIVATE)
+  }
+}
+
+const assertStartBeforeEnd = (updateData: ProjectUpdate) => {
+  const { startDate, endDate } = updateData
+  if (startDate && endDate && new Date(startDate) >= new Date(endDate)) {
+    throw new HttpError(400, errors.PROJECT.START_DATE_INVALID)
+  }
+}
 
 export const projectController = {
   createProject: async (
@@ -225,42 +273,9 @@ export const projectController = {
         return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
       }
 
-      const { title, description, startDate, endDate, state } = req.body
-      const updateData: {
-        title?: string
-        description?: string
-        startDate?: string
-        endDate?: string
-        state?: string
-      } = {}
-
-      if (title !== undefined) updateData.title = title
-      if (description !== undefined) updateData.description = description
-      if (startDate !== undefined) updateData.startDate = startDate
-      if (endDate !== undefined) updateData.endDate = endDate
-      if (state !== undefined) updateData.state = state
-
-
-      if (state === ProjectState.ACTIVE && project.state === ProjectState.ARCHIVED) {
-        
-        const existingActiveProject = await Project.findOne({
-          student: req.user.id,
-          state: ProjectState.ACTIVE,
-          _id: { $ne: project._id } 
-        })
-
-        if (existingActiveProject) {
-          return next(new HttpError(400, errors.PROJECT.CANNOT_REACTIVATE))
-        }
-      }
-
-      if (updateData.startDate && updateData.endDate) {
-        const start = new Date(updateData.startDate)
-        const end = new Date(updateData.endDate)
-        if (start >= end) {
-          return next(new HttpError(400, errors.PROJECT.START_DATE_INVALID))
-        }
-      }
+      const updateData = buildProjectUpdate(req.body)
+      await assertCanReactivate(project, updateData.state, req.user.id)
+      assertStartBeforeEnd(updateData)
 
       const updatedProject = await Project.findByIdAndUpdate(
         req.params.id,
