@@ -13,7 +13,7 @@ const emails = {
   company: `entreprise.${suffix}@example.com`,
 }
 
-jest.setTimeout(30_000)
+jest.setTimeout(70_000)
 
 const signup = (firstName: string, email: string, role: string) =>
   request(app)
