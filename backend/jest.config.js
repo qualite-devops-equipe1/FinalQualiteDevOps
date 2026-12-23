@@ -2,6 +2,7 @@ module.exports = {
   preset: "ts-jest",
   testEnvironment: "node",
   roots: ["<rootDir>/tests", "<rootDir>/src"],
+  setupFiles: ["<rootDir>/tests/setup-env.ts"],
   transform: {
     "^.+\\.ts$": [
       "ts-jest",

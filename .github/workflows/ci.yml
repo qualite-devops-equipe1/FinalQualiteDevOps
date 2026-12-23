@@ -47,6 +47,11 @@ jobs:
     name: Tests
     needs: build
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
 
@@ -59,8 +64,17 @@ jobs:
       - name: Installer les dépendances (lockfile strict)
         run: npm ci
 
-      - name: Tests unitaires avec couverture
+      - name: Tests unitaires et d'intégration avec couverture
         run: npm test -- --coverage
+
+      - name: Contrôle du seed (deux exécutions)
+        run: npm run seed:check
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/gestion_pfe_test
+          JWT_SECRET: secret-de-test-uniquement
+          CORS_ORIGIN: http://localhost:5173
+          API_BASE_URL: http://localhost:3000
+          SWAGGER_SERVER_URL: http://localhost:3000
 
       - name: Publier le rapport de couverture
         uses: actions/upload-artifact@v4
