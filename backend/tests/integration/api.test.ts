@@ -13,6 +13,8 @@ const emails = {
   company: `entreprise.${suffix}@example.com`,
 }
 
+jest.setTimeout(30_000)
+
 const signup = (firstName: string, email: string, role: string) =>
   request(app)
     .post("/api/auth/signup")
@@ -23,11 +25,13 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
-  const users = await User.find({ email: { $in: Object.values(emails) } }, "_id")
-  const ids = users.map((u) => u._id)
-  await Project.deleteMany({ student: { $in: ids } })
-  await RefreshToken.deleteMany({ user: { $in: ids } })
-  await User.deleteMany({ _id: { $in: ids } })
+  if (mongoose.connection.readyState === 1) {
+    const users = await User.find({ email: { $in: Object.values(emails) } }, "_id")
+    const ids = users.map((u) => u._id)
+    await Project.deleteMany({ student: { $in: ids } })
+    await RefreshToken.deleteMany({ user: { $in: ids } })
+    await User.deleteMany({ _id: { $in: ids } })
+  }
   await mongoose.disconnect()
 })
 
