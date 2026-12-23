@@ -1,5 +1,4 @@
 FROM node:22-bookworm-slim AS build
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ \
@@ -16,6 +15,8 @@ RUN npm run build \
     && npm prune --omit=dev
 
 FROM node:22-bookworm-slim AS runtime
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 
 ENV NODE_ENV=production
 WORKDIR /app
