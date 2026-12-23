@@ -1,4 +1,3 @@
-import { Types } from "mongoose"
 import { Task } from "../models/task"
 import { UserStory } from "../models/userStory"
 import { User } from "../models/user"
@@ -6,97 +5,20 @@ import { TaskHistory } from "../models/taskHistory"
 import { TaskStatus } from "../models/enums"
 import { HttpError } from "../util/httpError"
 import errors from "../util/errorsContants"
+import { taskAccessPipeline, userStoryAccessPipeline } from "../util/projectAccess"
 import userStoryService from "./userStory.service"
 import taskHistoryService from "./taskHistory.service"
 
 class TaskService {
   async isAuthorizedForTask(userId: string, taskId: string) {
-    const task = await Task.aggregate([
-      { $match: { _id: new Types.ObjectId(taskId) } },
-
-      {
-        $lookup: {
-          from: "userstories",
-          localField: "userStoryId",
-          foreignField: "_id",
-          as: "userStory",
-        },
-      },
-      { $unwind: "$userStory" },
-
-      {
-        $lookup: {
-          from: "sprints",
-          localField: "userStory.sprintId",
-          foreignField: "_id",
-          as: "sprint",
-        },
-      },
-      { $unwind: "$sprint" },
-
-      {
-        $lookup: {
-          from: "projects",
-          localField: "sprint.projectId",
-          foreignField: "_id",
-          as: "project",
-        },
-      },
-      { $unwind: "$project" },
-
-      {
-        $match: {
-          $or: [
-            { "project.student": new Types.ObjectId(userId) },
-            { "project.companySupervisor": new Types.ObjectId(userId) },
-            { "project.academicSupervisor": new Types.ObjectId(userId) },
-          ],
-        },
-      },
-
-      { $project: { _id: 1 } },
-    ])
-
+    const task = await Task.aggregate(taskAccessPipeline(userId, taskId))
     return task.length > 0
   }
 
   async isAuthorizedForTaskCreation(userId: string, userStoryId: string) {
-    const story = await UserStory.aggregate([
-      { $match: { _id: new Types.ObjectId(userStoryId) } },
-
-      {
-        $lookup: {
-          from: "sprints",
-          localField: "sprintId",
-          foreignField: "_id",
-          as: "sprint",
-        },
-      },
-      { $unwind: "$sprint" },
-
-      {
-        $lookup: {
-          from: "projects",
-          localField: "sprint.projectId",
-          foreignField: "_id",
-          as: "project",
-        },
-      },
-      { $unwind: "$project" },
-
-      {
-        $match: {
-          $or: [
-            { "project.student": new Types.ObjectId(userId) },
-            { "project.companySupervisor": new Types.ObjectId(userId) },
-            { "project.academicSupervisor": new Types.ObjectId(userId) },
-          ],
-        },
-      },
-
-      { $project: { _id: 1 } },
-    ])
-
+    const story = await UserStory.aggregate(
+      userStoryAccessPipeline(userId, userStoryId),
+    )
     return story.length > 0
   }
 
