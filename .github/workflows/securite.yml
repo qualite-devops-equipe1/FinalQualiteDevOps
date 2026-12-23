@@ -38,3 +38,17 @@ jobs:
 
       - name: Auditer les dépendances (hautes et critiques)
         run: npm audit --package-lock-only --audit-level=high
+  image:
+    name: Image Docker (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t api-pfe:ci backend
+
+      - name: Installer Trivy 0.70.0
+        run: curl -sSfL https://github.com/aquasecurity/trivy/releases/download/v0.70.0/trivy_0.70.0_Linux-64bit.tar.gz | tar -xz trivy
+
+      - name: Scanner l'image
+        run: ./trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 api-pfe:ci
