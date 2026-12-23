@@ -71,6 +71,8 @@ jobs:
 
       - name: Tests unitaires et d'intégration avec couverture
         run: npm test -- --coverage
+        env:
+         MONGODB_URI_TEST: mongodb://127.0.0.1:27017/gestion_pfe_test
 
       - name: Contrôle du seed (deux exécutions)
         run: npm run seed:check
