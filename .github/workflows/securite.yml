@@ -23,3 +23,18 @@ jobs:
 
       - name: Analyser tout l'historique
         run: ./gitleaks git . --redact --no-banner
+  dependances:
+    name: Dépendances (npm audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Auditer les dépendances (hautes et critiques)
+        run: npm audit --package-lock-only --audit-level=high
