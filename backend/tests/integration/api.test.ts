@@ -1,5 +1,6 @@
 import request from "supertest"
 import mongoose from "mongoose"
+import * as os from "os"
 import app from "../../src/app"
 import { User } from "../../src/models/user"
 import { Project } from "../../src/models/project"
@@ -13,7 +14,7 @@ const emails = {
   company: `entreprise.${suffix}@example.com`,
 }
 
-jest.setTimeout(70_000)
+jest.setTimeout(30_000)
 
 const signup = (firstName: string, email: string, role: string) =>
   request(app)
@@ -21,7 +22,10 @@ const signup = (firstName: string, email: string, role: string) =>
     .send({ firstName, lastName: "Test", email, password, role })
 
 beforeAll(async () => {
-  await mongoose.connect(process.env.MONGODB_URI as string)
+  // Jest refuse l'import() dynamique du pilote MongoDB 7 : on lui fournit "os".
+  await mongoose.connect(process.env.MONGODB_URI as string, {
+    runtimeAdapters: { os },
+  })
 })
 
 afterAll(async () => {

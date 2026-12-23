@@ -71,13 +71,12 @@ jobs:
 
       - name: Tests unitaires et d'intégration avec couverture
         run: npm test -- --coverage
-        env:
-         MONGODB_URI: mongodb://127.0.0.1:27017/gestion_pfe_test
 
       - name: Contrôle du seed (deux exécutions)
         run: npm run seed:check
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017/gestion_pfe_test
+          SEED_PASSWORD: mot-de-passe-de-test
           JWT_SECRET: secret-de-test-uniquement
           CORS_ORIGIN: http://localhost:5173
           API_BASE_URL: http://localhost:3000
