@@ -207,6 +207,12 @@ describe("DashboardService.getProjectDetails", () => {
     expect(sentPipeline(Task.aggregate, 0)).toMatchSnapshot("tâches par user story")
     expect(sentPipeline(Task.aggregate, 1)).toMatchSnapshot("tâches par statut")
     expect(sentPipeline(Validation.aggregate)).toMatchSnapshot("validations du projet")
+
+    // Le snapshot affiche un ObjectId comme une simple chaîne : on vérifie ici le type.
+    const byProject = { $match: { "sprint.projectId": new Types.ObjectId(PROJECT_ID) } }
+    expect(sentPipeline(Task.aggregate, 0)).toContainEqual(byProject)
+    expect(sentPipeline(Task.aggregate, 1)).toContainEqual(byProject)
+    expect(sentPipeline(Validation.aggregate)).toContainEqual(byProject)
   })
 })
 
@@ -230,6 +236,11 @@ describe("DashboardService.getSprintDetails", () => {
     })
     expect(sentPipeline(Task.aggregate, 0)).toMatchSnapshot("user stories du sprint")
     expect(sentPipeline(Task.aggregate, 1)).toMatchSnapshot("statuts du sprint")
+
+    // Même précaution : le snapshot ne distingue pas un ObjectId d'une chaîne.
+    const bySprint = { $match: { "userStory.sprintId": new Types.ObjectId(SPRINT_ID) } }
+    expect(sentPipeline(Task.aggregate, 0)).toContainEqual(bySprint)
+    expect(sentPipeline(Task.aggregate, 1)).toContainEqual(bySprint)
   })
 })
 
