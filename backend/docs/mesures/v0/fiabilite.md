@@ -5,7 +5,7 @@ Code mesuré : tag `v0-baseline` (commit 3e8fb94), dossier `backend/`. Aucune mo
 ## Outils et commandes
 - Environnement : MongoDB Atlas, base `gestion_pfe`.
 - Seed : `npm ci`, puis `npm run seed` deux fois de suite.
-- Disponibilité : `npm start`, puis `curl.exe -i http://localhost:5000/health` ; `git grep -n -i health v0-baseline -- backend/src`.
+- Disponibilité : `npm start`, puis `curl.exe -i http://localhost:3000/health` ; `git grep -n -i health v0-baseline -- backend/src`.
 - Bugs : rapport SonarQube de Maali (`sonarqube/sonar-issues.json`), SonarQube Community Build 26.11.0.134175.
 
 ## Résultats
@@ -41,7 +41,7 @@ Preuves : `seed/`.
 
 **2. Test de l'application lancée** (réponse abrégée) :
 
-    curl.exe -i http://localhost:5000/health
+    curl.exe -i http://localhost:3000/health
     HTTP/1.1 401 Unauthorized
     {"error":{"code":4006,"message":"Token required"}}
 
