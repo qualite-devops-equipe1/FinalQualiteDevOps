@@ -27,6 +27,7 @@
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.15",
     "mongoose": "^9.13.6",
     "multer": "^2.0.2",
     "swagger-jsdoc": "^6.2.8",
