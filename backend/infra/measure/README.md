@@ -45,3 +45,20 @@ Résultats v0 : `backend/docs/mesures/v0/sonarqube/`.
 ## Limite connue
 
 La configuration initiale de SonarQube (projet, profil, token) reste manuelle. Tout le reste est rejoué à l'identique par `docker compose run --rm analyse`.
+
+## Contrôle automatique dans la CI
+
+Le job « Qualité (SonarQube) » de `.github/workflows/ci.yml` rejoue la mesure à chaque pull request :
+`backend/scripts/qualite-sonar.sh` démarre un SonarQube jetable avec **la même image figée** que ci-dessus,
+active le profil **Sonar way comprehensive**, analyse `src/` avec le rapport de couverture de Jest, puis
+applique le contrat de qualité :
+
+| Indicateur | Seuil du contrat | Seuil appliqué en CI aujourd'hui |
+|---|---|---|
+| Lignes dupliquées | ≤ 3 % | ≤ 17 % (valeur de v0 : aucune dégradation) |
+| Couverture de lignes des services | ≥ 60 % | ≥ 60 % |
+| Fonctions de complexité cognitive > 15 | 0 | 0 |
+
+Les seuils se règlent dans la section `env` du job (`SEUIL_DUPLICATION`, `SEUIL_COUVERTURE`, `SEUIL_COMPLEXITE`).
+Les mesures sont publiées dans l'artefact `sonar-mesures` (mêmes fichiers qu'en `docs/mesures/v0/sonarqube/`).
+La couverture ne compte que les services : les autres dossiers de `src/` sont exclus du calcul de couverture.
