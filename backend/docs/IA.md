@@ -31,12 +31,16 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali  | Proposition de causes pour l'Ishikawa maintenabilité | Modifié ; causes confirmées ou complétées par mes réponses sur le projet d'origine (délai, revue sans fond, ajouts successifs) |
 | Maali  | Rédaction de mes 4 lignes du plan d'action | Gardé après relecture ; cibles reprises du contrat de qualité |
 | Fourat | Vérification des preuves et rédaction | Modifié après comparaison avec les mesures v0 et les analyses ajoutées sur `develop` ; les thèmes libres sont reliés à des causes de processus présentées comme hypothèses |
+| Jihen | Aide à l'écriture du script points-chauds.js (modifications Git croisées avec SonarQube) et à la rédaction de points-chauds.md | Modifié et validé par moi : j'ai relancé le script sur l'historique d'origine et regénéré les CSV (78 fichiers modifiés, 19 avec des problèmes SonarQube) ; j'ai recontrôlé à la main un chiffre (report.controller.ts : 9 commits) |
+| Jihen | Proposition de causes pour l'Ishikawa fiabilité | Modifié : causes retirées ou reformulées ; preuves relues dans fiabilite.md, dora.md et sonar-issues.json |
+| Jihen | Rédaction de mes 4 lignes du plan d'action | Gardé après relecture : colonnes et chantiers alignés sur le squelette d'Ikram, cibles reprises du contrat de qualité |
 
 ## Improve
 
 | Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
 | ------ | ----- | ------------------------------------- |
 | Fourat | Proposition du Dockerfile multi-stage, de Compose, des workflows GHCR/staging, de l'externalisation des URLs et des exemples Swagger | Conservés puis adaptés au build TypeScript, aux dépendances natives de `bcrypt`, au stockage `uploads`, à l'exécution non-root et aux secrets de déploiement ; build Docker et configuration Compose vérifiés |
+| Jihen | Proposition de tests d'intégration Supertest (/health, route protégée, parcours inscription → connexion → création de projet) et d'un contrôle du seed dans le pipeline | Modifié et validé par moi : j'ai lancé les tests, constaté l'échec du pipeline sur la compatibilité Mongoose 9 / Jest, puis corrigé le test avec `runtimeAdapters: { os }` |
 
 ## Erreur de l'IA rattrapée par l'outillage
 

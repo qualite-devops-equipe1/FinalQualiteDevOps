@@ -41,7 +41,7 @@ Un chiffre a été recontrôlé à la main : `git -C $ORIG log main --oneline --
 ## Fichiers importants hors critères de points chauds
 Ces fichiers ne sont pas dans le tableau, mais ils ressortent des CSV :
 
-| Fichier | Ce que disent les chiffres | Question |
+| Fichier | Ce que disent les chiffres | Décision |
 |---|---|---|
 | `controllers/sprint.controller.ts` | 3 modifications, mais `updateSprint` a une complexité de 22 (seuil 15) | Le contrat impose de le traiter (0 fonction > 15) : refactoring à répartir avec Maali |
 | `services/task.service.ts` | 7 modifications, 1 problème SonarQube, 77 lignes dupliquées (`maintenabilite.md`) | Dans `services/` : à tester, et la duplication relève du refactoring |
