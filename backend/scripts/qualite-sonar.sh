@@ -10,12 +10,16 @@
 #   SEUIL_DUPLICATION  duplication maximale, en %            (contrat : 3)
 #   SEUIL_COUVERTURE   couverture de lignes minimale, en %   (contrat : 60, services)
 #   SEUIL_COMPLEXITE   nombre maximal de fonctions de complexité cognitive > 15 (contrat : 0)
+#   SEUIL_BUGS         nombre maximal de bugs                (contrat : 0)
+#   SEUIL_DETTE        ratio de dette technique maximal, en % (contrat : 5)
 
 set -euo pipefail
 
 SEUIL_DUPLICATION="${SEUIL_DUPLICATION:-3}"
 SEUIL_COUVERTURE="${SEUIL_COUVERTURE:-60}"
 SEUIL_COMPLEXITE="${SEUIL_COMPLEXITE:-0}"
+SEUIL_BUGS="${SEUIL_BUGS:-0}"
+SEUIL_DETTE="${SEUIL_DETTE:-5}"
 
 SONAR_URL="http://localhost:9000"
 PROJECT_KEY="api-gestion-pfe"
@@ -33,6 +37,9 @@ SCANNER_IMAGE="$(grep -oE 'sonarsource/sonar-scanner-cli@sha256:[0-9a-f]{64}' "$
 COVERAGE_EXCLUSIONS="src/controllers/**,src/routers/**,src/models/**,src/middlewares/**,src/schemas/**,src/swagger/**,src/config/**,src/types/**,src/util/**,src/app.ts,src/server.ts"
 
 mkdir -p "$EXPORT_DIR"
+
+# Le serveur jetable est supprimé quoi qu'il arrive (succès, échec ou interruption).
+trap 'docker rm -f sonarqube > /dev/null 2>&1 || true' EXIT
 
 echo "== 1. Démarrage de SonarQube ($SONAR_IMAGE)"
 # SonarQube embarque Elasticsearch, qui exige cette valeur système.
@@ -107,7 +114,8 @@ api -X POST "$SONAR_URL/api/qualityprofiles/add_project" \
   -d "language=ts" --data-urlencode "qualityProfile=$PROFILE" -d "project=$PROJECT_KEY" > /dev/null
 
 echo "-- Quality Gate"
-# Quality Gate du contrat : bloque si la duplication est trop haute ou la couverture trop basse.
+# Quality Gate du contrat (section 3, niveau 1) : bloque si la duplication, les bugs ou la dette
+# sont trop élevés, ou si la couverture est trop basse. La complexité cognitive est contrôlée plus bas.
 api -X POST "$SONAR_URL/api/qualitygates/create" --data-urlencode "name=$GATE_NAME" > /dev/null
 condition() {
   api -X POST "$SONAR_URL/api/qualitygates/create_condition" \
@@ -115,6 +123,8 @@ condition() {
 }
 condition duplicated_lines_density GT "$SEUIL_DUPLICATION"
 condition line_coverage LT "$SEUIL_COUVERTURE"
+condition bugs GT "$SEUIL_BUGS"
+condition sqale_debt_ratio GT "$SEUIL_DETTE"
 api -X POST "$SONAR_URL/api/qualitygates/select" \
   --data-urlencode "gateName=$GATE_NAME" -d "projectKey=$PROJECT_KEY" > /dev/null
 
@@ -144,26 +154,33 @@ jq -r '.issues[] | "  - \(.component):\(.line) \(.message)"' "$EXPORT_DIR/sonar-
 
 duplication="$(jq -r '.component.measures[] | select(.metric=="duplicated_lines_density") | .value' "$EXPORT_DIR/sonar-mesures.json")"
 couverture="$(jq -r '.component.measures[] | select(.metric=="line_coverage") | .value' "$EXPORT_DIR/sonar-mesures.json")"
+bugs="$(jq -r '.component.measures[] | select(.metric=="bugs") | .value' "$EXPORT_DIR/sonar-mesures.json")"
+dette="$(jq -r '.component.measures[] | select(.metric=="sqale_debt_ratio") | .value' "$EXPORT_DIR/sonar-mesures.json")"
 
 # Mesure absente (pas de rapport de couverture, par exemple) : on la compte comme 0.
-: "${duplication:=0}" "${couverture:=0}"
+: "${duplication:=0}" "${couverture:=0}" "${bugs:=0}" "${dette:=0}"
 
-verdict() { [ "$1" = "ok" ] && echo "✅" || echo "❌"; }
+verdict() { [ "$1" = "ok" ] && echo "OK" || echo "KO"; }
 dup_ok=ok;   awk "BEGIN{exit !($duplication <= $SEUIL_DUPLICATION)}" || dup_ok=ko
 cov_ok=ok;   awk "BEGIN{exit !($couverture >= $SEUIL_COUVERTURE)}"  || cov_ok=ko
 cpx_ok=ok;   [ "$complexes" -le "$SEUIL_COMPLEXITE" ] || cpx_ok=ko
+bug_ok=ok;   [ "$bugs" -le "$SEUIL_BUGS" ] || bug_ok=ko
+det_ok=ok;   awk "BEGIN{exit !($dette <= $SEUIL_DETTE)}" || det_ok=ko
 
 resume="| Indicateur | Valeur | Seuil | |
 |---|---|---|---|
 | Duplication | ${duplication} % | ≤ ${SEUIL_DUPLICATION} % | $(verdict $dup_ok) |
 | Couverture de lignes (services) | ${couverture} % | ≥ ${SEUIL_COUVERTURE} % | $(verdict $cov_ok) |
-| Fonctions de complexité cognitive > 15 | ${complexes} | ≤ ${SEUIL_COMPLEXITE} | $(verdict $cpx_ok) |"
+| Fonctions de complexité cognitive > 15 | ${complexes} | ≤ ${SEUIL_COMPLEXITE} | $(verdict $cpx_ok) |
+| Bugs | ${bugs} | ≤ ${SEUIL_BUGS} | $(verdict $bug_ok) |
+| Ratio de dette technique | ${dette} % | ≤ ${SEUIL_DETTE} % | $(verdict $det_ok) |"
 echo "$resume"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   { echo "### Contrat de qualité (SonarQube)"; echo; echo "$resume"; } >> "$GITHUB_STEP_SUMMARY"
 fi
 
-if [ "$scan_rc" -ne 0 ] || [ "$dup_ok" = ko ] || [ "$cov_ok" = ko ] || [ "$cpx_ok" = ko ]; then
+if [ "$scan_rc" -ne 0 ] || [ "$dup_ok" = ko ] || [ "$cov_ok" = ko ] || [ "$cpx_ok" = ko ] \
+  || [ "$bug_ok" = ko ] || [ "$det_ok" = ko ]; then
   echo "Contrat de qualité non respecté."
   exit 1
 fi

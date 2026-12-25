@@ -51,14 +51,25 @@ La configuration initiale de SonarQube (projet, profil, token) reste manuelle. T
 Le job « Qualité (SonarQube) » de `.github/workflows/ci.yml` rejoue la mesure à chaque pull request :
 `backend/scripts/qualite-sonar.sh` démarre un SonarQube jetable avec **la même image figée** que ci-dessus,
 active le profil **Sonar way comprehensive**, analyse `src/` avec le rapport de couverture de Jest, puis
-applique le contrat de qualité :
+applique le contrat de qualité (`docs/contrat-qualite.md`, section 3, niveau 1). Le job est bloquant : il
+échoue si un seuil est franchi.
 
 | Indicateur | Seuil du contrat | Seuil appliqué en CI aujourd'hui |
 |---|---|---|
-| Lignes dupliquées | ≤ 3 % | ≤ 17 % (valeur de v0 : aucune dégradation) |
+| Lignes dupliquées | ≤ 3 % | ≤ 17 % (provisoire, voir ci-dessous) |
 | Couverture de lignes des services | ≥ 60 % | ≥ 60 % |
 | Fonctions de complexité cognitive > 15 | 0 | 0 |
+| Bugs | 0 | 0 |
+| Ratio de dette technique | ≤ 5 % | ≤ 5 % |
 
-Les seuils se règlent dans la section `env` du job (`SEUIL_DUPLICATION`, `SEUIL_COUVERTURE`, `SEUIL_COMPLEXITE`).
-Les mesures sont publiées dans l'artefact `sonar-mesures` (mêmes fichiers qu'en `docs/mesures/v0/sonarqube/`).
+**Seuil de duplication provisoire.** En v0, la duplication est de 16,9 % dont 77 % dans les fichiers Swagger.
+Le seuil est réglé sur 17 % (la valeur de v0) pour interdire toute dégradation en attendant la factorisation.
+Il repasse à **3 %** dans la PR `ci: ramene le seuil de duplication a 3 %`, ouverte dès que les PR de
+factorisation de Swagger (`refactor/maali/swagger`) et des contrôleurs (`refactor/maali/controleurs`) sont
+fusionnées. Les fichiers Swagger ne sont pas exclus du calcul : ils sont factorisés (fonctions communes dans
+`src/swagger/helpers.ts`, documentation générée strictement identique, vérifiée par un test d'empreinte).
+
+Les seuils se règlent dans la section `env` du job (`SEUIL_DUPLICATION`, `SEUIL_COUVERTURE`,
+`SEUIL_COMPLEXITE`, `SEUIL_BUGS`, `SEUIL_DETTE`). Les mesures sont publiées dans l'artefact `sonar-mesures`,
+au même format que `sonar-mesures.json` et `sonar-issues.json` de `docs/mesures/v0/sonarqube/`.
 La couverture ne compte que les services : les autres dossiers de `src/` sont exclus du calcul de couverture.
