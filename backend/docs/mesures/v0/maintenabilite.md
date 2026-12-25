@@ -1,7 +1,5 @@
 # Mesure v0 : maintenabilité (responsable : Maali)
 
-Brouillon préparé avec l'aide d'une IA (Claude), à relire et valider.
-
 Code mesuré : tag `v0-baseline` (commit 3e8fb94), dossier `backend/src/`. Aucune modification du code.
 
 ## Outils et commandes
@@ -44,7 +42,7 @@ En moyenne les fonctions sont simples (16,6 lignes, complexité cyclomatique 2,7
 Aucun fichier de test ni framework de test dans `package.json` : toute modification est vérifiée à la main.
 
 ## Limites
-- LCOM : non mesurable avec Lizard pour TypeScript.
+- LCOM et DIT : non mesurables avec Lizard pour TypeScript. Ils ont été calculés pendant Control sur le code du tag `v0-baseline`, avec `infra/measure/metriques-objet.js` (résultats dans `objet/`) : DIT maximum 1, LCOM4 moyen 3,9 (16 classes sur 20 à 2 ou plus), WMC moyen 18,2 (maximum 77).
 - Le profil par défaut (« Sonar way core ») n'a pas signalé la complexité cognitive : la règle S3776 n'y est pas active. Le premier scan annonçait 0 fonction à tort.
 - Reproductibilité : les 15 valeurs exportées ont été retrouvées à l'identique sur un serveur neuf. La configuration du profil et du token reste manuelle.
 

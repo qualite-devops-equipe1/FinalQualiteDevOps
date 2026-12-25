@@ -10,3 +10,4 @@
 | Docker              | Exécution des outils       | 29.6.2                                                                                                    | M      |
 | grep                | Recherche de localhost     | GNU grep 3.11                                                                                             | F      |
 | Google Sheets, Python | Export CSV et calcul des métriques | Google Sheets (version non précisée) ; Python 3.12.3                                                 | F      |
+| metriques-objet.js | LCOM4, DIT, NOC et WMC des classes (v0 et v1) | Script du dépôt (`infra/measure/`), compilateur TypeScript 5.9.3 | M |
