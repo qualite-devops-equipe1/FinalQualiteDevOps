@@ -52,6 +52,7 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 
 | Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
 | ------ | ----- | ------------------------------------- |
+| Maali  | Quality Gate bloquante : seuil de duplication ramené à 3 %, conditions vulnérabilités et hotspots ajoutées, seuil de couverture Jest, fichier de la démonstration du pipeline rouge | Gardé après relecture ; seuils repris du contrat de qualité et du guide Control ; gate essayée par l'IA sur la même version de SonarQube qu'en v0 : code actuel accepté, code de v0 refusé |
 
 
 ## Erreur de l'IA rattrapée par l'outillage

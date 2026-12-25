@@ -19,6 +19,9 @@ module.exports = {
     ],
   },
   collectCoverageFrom: ["src/services/**/*.ts"],
+  // Contrat de qualité, section 3 : couverture de lignes des services >= 60 %.
+  // Avec --coverage, Jest échoue sous ce seuil, donc le job Tests aussi.
+  coverageThreshold: { global: { lines: 60 } },
   coverageDirectory: "coverage",
   coverageReporters: ["text", "lcov"],
 }

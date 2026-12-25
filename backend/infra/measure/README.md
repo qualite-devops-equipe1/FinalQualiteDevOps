@@ -44,7 +44,8 @@ Résultats v0 : `backend/docs/mesures/v0/sonarqube/`.
 
 ## Limite connue
 
-La configuration initiale de SonarQube (projet, profil, token) reste manuelle. Tout le reste est rejoué à l'identique par `docker compose run --rm analyse`.
+Sur un poste local, la configuration initiale de SonarQube (projet, profil, token) reste manuelle ; dans la CI,
+`backend/scripts/qualite-sonar.sh` la fait automatiquement. Tout le reste est rejoué à l'identique par `docker compose run --rm analyse`.
 
 ## Contrôle automatique dans la CI
 
@@ -54,22 +55,25 @@ active le profil **Sonar way comprehensive**, analyse `src/` avec le rapport de 
 applique le contrat de qualité (`docs/contrat-qualite.md`, section 3, niveau 1). Le job est bloquant : il
 échoue si un seuil est franchi.
 
-| Indicateur | Seuil du contrat | Seuil appliqué en CI aujourd'hui |
+| Indicateur | Seuil appliqué en CI | Origine |
 |---|---|---|
-| Lignes dupliquées | ≤ 3 % | ≤ 17 % (provisoire, voir ci-dessous) |
-| Couverture de lignes des services | ≥ 60 % | ≥ 60 % |
-| Fonctions de complexité cognitive > 15 | 0 | 0 |
-| Bugs | 0 | 0 |
-| Ratio de dette technique | ≤ 5 % | ≤ 5 % |
+| Lignes dupliquées | ≤ 3 % | Contrat |
+| Couverture de lignes des services | ≥ 60 % | Contrat |
+| Fonctions de complexité cognitive > 15 | 0 | Contrat |
+| Bugs | 0 | Contrat |
+| Ratio de dette technique | ≤ 5 % (note de maintenabilité A) | Contrat |
+| Vulnérabilités | 0 | Guide de la phase Control |
+| Hotspots de sécurité revus | 100 % | Guide de la phase Control |
 
-**Seuil de duplication provisoire.** En v0, la duplication est de 16,9 % dont 77 % dans les fichiers Swagger.
-Le seuil est réglé sur 17 % (la valeur de v0) pour interdire toute dégradation en attendant la factorisation.
-Il repasse à **3 %** dans la PR `ci: ramene le seuil de duplication a 3 %`, ouverte dès que les PR de
-factorisation de Swagger (`refactor/maali/swagger`) et des contrôleurs (`refactor/maali/controleurs`) sont
-fusionnées. Les fichiers Swagger ne sont pas exclus du calcul : ils sont factorisés (fonctions communes dans
-`src/swagger/helpers.ts`, documentation générée strictement identique, vérifiée par un test d'empreinte).
+Le seuil de duplication a été provisoirement réglé sur 17 % (la valeur de v0) pendant Improve. Il est revenu
+à 3 % au début de Control, une fois Swagger et les contrôleurs factorisés. Aucun fichier de `src/` n'est
+exclu du calcul de duplication.
+
+La couverture est contrôlée une première fois par Jest dans le job « Tests » (`coverageThreshold` dans
+`jest.config.js`, ≥ 60 % des lignes des services), puis par SonarQube. Les deux pourcentages diffèrent un peu,
+car les deux outils n'utilisent pas le même décompte de lignes ; chacun doit respecter le seuil.
 
 Les seuils se règlent dans la section `env` du job (`SEUIL_DUPLICATION`, `SEUIL_COUVERTURE`,
-`SEUIL_COMPLEXITE`, `SEUIL_BUGS`, `SEUIL_DETTE`). Les mesures sont publiées dans l'artefact `sonar-mesures`,
+`SEUIL_COMPLEXITE`, `SEUIL_BUGS`, `SEUIL_DETTE`, `SEUIL_VULNERABILITES`, `SEUIL_HOTSPOTS_REVUS`). Les mesures sont publiées dans l'artefact `sonar-mesures`,
 au même format que `sonar-mesures.json` et `sonar-issues.json` de `docs/mesures/v0/sonarqube/`.
 La couverture ne compte que les services : les autres dossiers de `src/` sont exclus du calcul de couverture.
