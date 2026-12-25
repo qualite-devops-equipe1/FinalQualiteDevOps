@@ -1,22 +1,26 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
 
 export const reportsSwagger: SwaggerModule = {
   paths: {
     "/api/reports/report-file/{filename}": {
-      get: {
+      get: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "Download an uploaded report file",
         description:
           "Serves a previously uploaded file. A valid bearer token is required.",
-        security: [{ bearerAuth: [] }],
         parameters: [
-          {
-            name: "filename",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Stored filename returned as part of the report file URL.",
-          },
+          pathParam(
+            "filename",
+            "Stored filename returned as part of the report file URL.",
+          ),
         ],
         responses: {
           "200": {
@@ -27,18 +31,17 @@ export const reportsSwagger: SwaggerModule = {
               },
             },
           },
-          "401": { description: "Unauthorized" },
-          "404": { description: "File not found" },
+          "401": response("Unauthorized"),
+          "404": response("File not found"),
         },
-      },
+      }),
     },
     "/api/reports": {
-      post: {
+      post: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "Upload a Report (Create a new version)",
         description:
           "Uploads a PDF report for the authenticated student. In Swagger UI: authenticate first with POST /api/auth/login, click Authorize, enter Bearer <token>, then choose a PDF in reportFile and execute the request.",
-        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -67,139 +70,90 @@ export const reportsSwagger: SwaggerModule = {
             description: "Report successfully created and file stored",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/ReportResponse" },
+                schema: ref("ReportResponse"),
                 example: {
                   data: {
                     _id: "507f1f77bcf86cd799439012",
                     versionNumber: 1,
                     originalFileName: "rapport-final.pdf",
-                    fileUrl: "http://api.example.test/api/reports/report-file/reportFile-1700000000-123.pdf",
+                    fileUrl:
+                      "http://api.example.test/api/reports/report-file/reportFile-1700000000-123.pdf",
                     notes: "Version finale du rapport de stage",
                   },
                 },
               },
             },
           },
-          "400": {
-            description:
-              "Missing reportFile, invalid file type, or file exceeds 5 MB",
-          },
-          "401": { description: "Unauthorized" },
-          "403": { description: "Forbidden" },
+          "400": response(
+            "Missing reportFile, invalid file type, or file exceeds 5 MB",
+          ),
+          "401": response("Unauthorized"),
+          "403": response("Forbidden"),
         },
-      },
+      }),
 
-      get: {
+      get: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "Get all reports associated with the user's projects",
         description: "Accessible by all project actors (Student, Supervisors).",
-        security: [{ bearerAuth: [] }],
         responses: {
-          "200": {
-            description: "List of reports retrieved",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ReportsListResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
+          "200": jsonResponse(
+            "List of reports retrieved",
+            ref("ReportsListResponse"),
+          ),
+          "401": response("Unauthorized"),
         },
-      },
+      }),
     },
 
     "/api/reports/{reportId}": {
-      get: {
+      get: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "View details of a report by ID",
         description:
           "Available to authenticated students who belong to the report's project.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "reportId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "ID of the ReportVersion document",
-          },
-        ],
+        parameters: [pathParam("reportId", "ID of the ReportVersion document")],
         responses: {
-          "200": {
-            description: "Report retrieved successfully",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ReportResponse" },
-              },
-            },
-          },
-          "404": { description: "Report not found" },
-          "401": { description: "Unauthorized" },
-          "403": { description: "User is not a member of the report's project" },
+          "200": jsonResponse(
+            "Report retrieved successfully",
+            ref("ReportResponse"),
+          ),
+          "404": response("Report not found"),
+          "401": response("Unauthorized"),
+          "403": response("User is not a member of the report's project"),
         },
-      },
+      }),
 
-      patch: {
+      patch: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "Update report metadata",
         description:
           "Only the user who uploaded the report is authorized to update metadata.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "reportId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "ID of the ReportVersion document",
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/ReportUpdate" },
-            },
-          },
-        },
+        parameters: [pathParam("reportId", "ID of the ReportVersion document")],
+        requestBody: jsonBody(ref("ReportUpdate")),
         responses: {
-          "200": {
-            description: "Report updated successfully",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ReportResponse" },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "403": { description: "Forbidden (Not the report author)" },
-          "404": { description: "Report not found" },
+          "200": jsonResponse(
+            "Report updated successfully",
+            ref("ReportResponse"),
+          ),
+          "401": response("Unauthorized"),
+          "403": response("Forbidden (Not the report author)"),
+          "404": response("Report not found"),
         },
-      },
+      }),
 
-      delete: {
+      delete: securedOperation({
         tags: ["Reports (Uploaded Versions)"],
         summary: "Delete a report",
         description:
           "Only the user who uploaded the report is authorized to delete it.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "reportId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "ID of the ReportVersion document",
-          },
-        ],
+        parameters: [pathParam("reportId", "ID of the ReportVersion document")],
         responses: {
-          "204": { description: "Report deleted successfully" },
-          "403": { description: "Forbidden (Not the report author)" },
-          "404": { description: "Report not found" },
+          "204": response("Report deleted successfully"),
+          "403": response("Forbidden (Not the report author)"),
+          "404": response("Report not found"),
         },
-      },
+      }),
     },
   },
   tags: [
@@ -214,7 +168,7 @@ export const reportsSwagger: SwaggerModule = {
     ReportResponse: {
       type: "object",
       properties: {
-        data: { $ref: "#/components/schemas/Report" },
+        data: ref("Report"),
       },
     },
 
@@ -224,7 +178,7 @@ export const reportsSwagger: SwaggerModule = {
         success: { type: "boolean", example: true },
         data: {
           type: "array",
-          items: { $ref: "#/components/schemas/Report" },
+          items: ref("Report"),
         },
       },
     },
@@ -248,7 +202,7 @@ export const reportsSwagger: SwaggerModule = {
           description: "Accompanying notes for the report version",
         },
         originalFileName: { type: "string" },
-        uploadedBy: { $ref: "#/components/schemas/User" },
+        uploadedBy: ref("User"),
         createdAt: { type: "string", format: "date-time" },
       },
     },

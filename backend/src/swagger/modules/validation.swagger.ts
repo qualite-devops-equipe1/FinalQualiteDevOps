@@ -1,149 +1,80 @@
 import { ValidationStatus } from "../../models/enums"
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
 
 export const validationSwagger: SwaggerModule = {
   paths: {
     "/api/validation": {
-      post: {
+      post: securedOperation({
         tags: ["Validations"],
         summary: "Créer une nouvelle validation",
         description:
           "Permet à un encadrant universitaire ou entreprise de valider ou rejeter une tâche.",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                $ref: "#/components/schemas/CreateValidationInput",
-              },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("CreateValidationInput")),
         responses: {
-          "201": {
-            description: "Validation créée avec succès",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ValidationResponse",
-                },
-              },
-            },
-          },
-          "400": {
-            description: "Requête invalide",
-          },
-          "401": {
-            description: "Non autorisé",
-          },
+          "201": jsonResponse(
+            "Validation créée avec succès",
+            ref("ValidationResponse"),
+          ),
+          "400": response("Requête invalide"),
+          "401": response("Non autorisé"),
         },
-      },
+      }),
     },
     "/api/validation/task/{taskId}": {
-      get: {
+      get: securedOperation({
         tags: ["Validations"],
         summary: "Obtenir les validations par ID de tâche",
         description:
           "Récupère toutes les validations pour une tâche spécifique.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "taskId",
-            in: "path",
-            required: true,
-            schema: {
-              type: "string",
-            },
-            description: "ID de la tâche",
-          },
-        ],
+        parameters: [pathParam("taskId", "ID de la tâche")],
         responses: {
-          "200": {
-            description: "Liste des validations",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ValidationsListResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Non autorisé",
-          },
+          "200": jsonResponse(
+            "Liste des validations",
+            ref("ValidationsListResponse"),
+          ),
+          "401": response("Non autorisé"),
         },
-      },
+      }),
     },
     "/api/validation/userStory/{userStoryId}": {
-      get: {
+      get: securedOperation({
         tags: ["Validations"],
         summary: "Obtenir les validations par ID de user story",
         description:
           "Récupère toutes les validations pour une user story spécifique.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "userStoryId",
-            in: "path",
-            required: true,
-            schema: {
-              type: "string",
-            },
-            description: "ID de la user story",
-          },
-        ],
+        parameters: [pathParam("userStoryId", "ID de la user story")],
         responses: {
-          "200": {
-            description: "Liste des validations",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ValidationsListResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Non autorisé",
-          },
+          "200": jsonResponse(
+            "Liste des validations",
+            ref("ValidationsListResponse"),
+          ),
+          "401": response("Non autorisé"),
         },
-      },
+      }),
     },
     "/api/validation/sprint/{sprintId}": {
-      get: {
+      get: securedOperation({
         tags: ["Validations"],
         summary: "Obtenir les validations par ID de sprint",
         description:
           "Récupère toutes les validations pour un sprint spécifique.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "sprintId",
-            in: "path",
-            required: true,
-            schema: {
-              type: "string",
-            },
-            description: "ID du sprint",
-          },
-        ],
+        parameters: [pathParam("sprintId", "ID du sprint")],
         responses: {
-          "200": {
-            description: "Liste des validations",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ValidationsListResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Non autorisé",
-          },
+          "200": jsonResponse(
+            "Liste des validations",
+            ref("ValidationsListResponse"),
+          ),
+          "401": response("Non autorisé"),
         },
-      },
+      }),
     },
   },
   definitions: {
@@ -211,9 +142,7 @@ export const validationSwagger: SwaggerModule = {
     ValidationResponse: {
       type: "object",
       properties: {
-        data: {
-          $ref: "#/components/schemas/Validation",
-        },
+        data: ref("Validation"),
       },
     },
     ValidationsListResponse: {
@@ -221,9 +150,7 @@ export const validationSwagger: SwaggerModule = {
       properties: {
         data: {
           type: "array",
-          items: {
-            $ref: "#/components/schemas/Validation",
-          },
+          items: ref("Validation"),
         },
       },
     },

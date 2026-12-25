@@ -1,4 +1,11 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
 
 export const authSwagger: SwaggerModule = {
   paths: {
@@ -7,32 +14,14 @@ export const authSwagger: SwaggerModule = {
         tags: ["Authentication"],
         summary: "Create a new user account",
         description: "Allows a user to register with a specific role",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/SignupInput" },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("SignupInput")),
         responses: {
-          "201": {
-            description: "User successfully registered",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/User" },
-              },
-            },
-          },
-          "400": {
-            description: "Invalid request or email already in use",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": { description: "Internal server error" },
+          "201": jsonResponse("User successfully registered", ref("User")),
+          "400": jsonResponse(
+            "Invalid request or email already in use",
+            ref("ErrorResponse"),
+          ),
+          "500": response("Internal server error"),
         },
       },
     },
@@ -42,20 +31,13 @@ export const authSwagger: SwaggerModule = {
         summary: "User login",
         description:
           "Authenticates a user and returns a JWT bearer token. In Swagger UI, click Authorize and enter the returned token as Bearer <token> before calling protected endpoints.",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/LoginInput" },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("LoginInput")),
         responses: {
           "200": {
             description: "Login successful",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/LoginResponse" },
+                schema: ref("LoginResponse"),
                 example: {
                   token:
                     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example.signature",
@@ -68,15 +50,8 @@ export const authSwagger: SwaggerModule = {
               },
             },
           },
-          "401": {
-            description: "Invalid credentials",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": { description: "Internal server error" },
+          "401": jsonResponse("Invalid credentials", ref("ErrorResponse")),
+          "500": response("Internal server error"),
         },
       },
     },
@@ -96,41 +71,28 @@ export const authSwagger: SwaggerModule = {
           },
         ],
         responses: {
-          "200": {
-            description: "Token successfully refreshed",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/RefreshTokenResponse" },
-              },
-            },
-          },
-          "400": {
-            description: "Refresh token missing in cookies",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "401": {
-            description: "Invalid or expired refresh token",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Token successfully refreshed",
+            ref("RefreshTokenResponse"),
+          ),
+          "400": jsonResponse(
+            "Refresh token missing in cookies",
+            ref("ErrorResponse"),
+          ),
+          "401": jsonResponse(
+            "Invalid or expired refresh token",
+            ref("ErrorResponse"),
+          ),
+          "500": response("Internal server error"),
         },
       },
     },
     "/api/auth/users/by-email/{email}": {
-      get: {
+      get: securedOperation({
         tags: ["Authentication"],
         summary: "Get a user by email",
         description:
           "Returns a user account by email. Authentication required.",
-        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "email",
@@ -141,32 +103,21 @@ export const authSwagger: SwaggerModule = {
           },
         ],
         responses: {
-          "200": {
-            description: "User retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    success: { type: "boolean", example: true },
-                    data: { $ref: "#/components/schemas/User" },
-                  },
-                },
-              },
+          "200": jsonResponse("User retrieved successfully", {
+            type: "object",
+            properties: {
+              success: { type: "boolean", example: true },
+              data: ref("User"),
             },
-          },
-          "401": {
-            description: "Unauthorized (missing or invalid token)",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ErrorResponse" },
-              },
-            },
-          },
-          "404": { description: "User not found" },
-          "500": { description: "Internal server error" },
+          }),
+          "401": jsonResponse(
+            "Unauthorized (missing or invalid token)",
+            ref("ErrorResponse"),
+          ),
+          "404": response("User not found"),
+          "500": response("Internal server error"),
         },
-      },
+      }),
     },
   },
 
@@ -212,7 +163,7 @@ export const authSwagger: SwaggerModule = {
           description: "JWT token valid for 15 minutes",
           example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
         },
-        user: { $ref: "#/components/schemas/User" },
+        user: ref("User"),
       },
     },
 
