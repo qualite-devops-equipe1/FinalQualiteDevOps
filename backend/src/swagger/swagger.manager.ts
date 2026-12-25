@@ -1,4 +1,5 @@
 import { SwaggerModule, SwaggerTag } from "../swagger/swagger.types"
+import { env } from "../config/env"
 
 export class SwaggerManager {
   private modules: Map<string, SwaggerModule> = new Map()
@@ -21,7 +22,7 @@ export class SwaggerManager {
       },
       servers: [
         {
-          url: "http://localhost:3000",
+          url: env.SWAGGER_SERVER_URL,
           description: "Serveur de développement",
         },
       ],

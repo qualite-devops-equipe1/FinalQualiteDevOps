@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dépendances (lockfile strict)
+        run: npm ci
+
+      - name: Compiler TypeScript
+        run: npm run build
+
+      - name: Publier l'artefact de build
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-dist
+          path: backend/dist
+          if-no-files-found: error
+
+  tests:
+    name: Tests
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dépendances (lockfile strict)
+        run: npm ci
+
+      # Bloquant : le seuil de couverture est dans jest.config.js (coverageThreshold).
+      - name: Tests unitaires et d'intégration avec couverture
+        run: npm test -- --coverage
+
+      - name: Contrôle du seed (deux exécutions)
+        run: npm run seed:check
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/gestion_pfe_test
+          SEED_PASSWORD: mot-de-passe-de-test
+          JWT_SECRET: secret-de-test-uniquement
+          CORS_ORIGIN: http://localhost:5173
+          API_BASE_URL: http://localhost:3000
+          SWAGGER_SERVER_URL: http://localhost:3000
+
+      - name: Publier le rapport de couverture
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: backend/coverage
+          if-no-files-found: error
+
+  qualite:
+    name: Qualité (SonarQube)
+    needs: tests
+    runs-on: ubuntu-latest
+    env:
+      # Contrat de qualité (docs/contrat-qualite.md, section 3, niveau 1) : duplication <= 3 %,
+      # couverture des services >= 60 %, aucune fonction de complexité cognitive > 15,
+      # 0 bug, ratio de dette technique <= 5 % (note de maintenabilité A).
+      # Le guide de la phase Control ajoute : 0 vulnérabilité et 100 % des hotspots revus.
+      SEUIL_DUPLICATION: "3"
+      SEUIL_COUVERTURE: "60"
+      SEUIL_COMPLEXITE: "0"
+      SEUIL_BUGS: "0"
+      SEUIL_DETTE: "5"
+      SEUIL_VULNERABILITES: "0"
+      SEUIL_HOTSPOTS_REVUS: "100"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer le rapport de couverture du job Tests
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: backend/coverage
+
+      - name: Analyse SonarQube et contrôle du contrat de qualité
+        run: bash scripts/qualite-sonar.sh
+
+      - name: Publier les mesures SonarQube
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-mesures
+          path: backend/sonar-export
+          if-no-files-found: warn

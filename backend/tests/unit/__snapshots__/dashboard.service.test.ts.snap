@@ -1,0 +1,734 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`DashboardService : sprints et réunions getSprintsStatistics : requête d'agrégation figée et résultat renvoyé 1`] = `
+[
+  {
+    "$match": {
+      "projectId": {
+        "$in": [
+          "507f1f77bcf86cd799439011",
+        ],
+      },
+    },
+  },
+  {
+    "$lookup": {
+      "as": "userStories",
+      "foreignField": "sprintId",
+      "from": "userstories",
+      "localField": "_id",
+    },
+  },
+  {
+    "$lookup": {
+      "as": "tasks",
+      "foreignField": "userStoryId",
+      "from": "tasks",
+      "localField": "userStories._id",
+    },
+  },
+  {
+    "$project": {
+      "_id": 1,
+      "completedTasks": {
+        "$size": {
+          "$filter": {
+            "as": "task",
+            "cond": {
+              "$eq": [
+                "$$task.status",
+                "DONE",
+              ],
+            },
+            "input": "$tasks",
+          },
+        },
+      },
+      "createdAt": 1,
+      "description": 1,
+      "endDate": 1,
+      "order": 1,
+      "projectId": 1,
+      "startDate": 1,
+      "status": 1,
+      "title": 1,
+      "totalTasks": {
+        "$size": "$tasks",
+      },
+      "totalUserStories": {
+        "$size": "$userStories",
+      },
+    },
+  },
+  {
+    "$addFields": {
+      "completionPercentage": {
+        "$cond": [
+          {
+            "$eq": [
+              "$totalTasks",
+              0,
+            ],
+          },
+          0,
+          {
+            "$multiply": [
+              {
+                "$divide": [
+                  "$completedTasks",
+                  "$totalTasks",
+                ],
+              },
+              100,
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
+    "$sort": {
+      "order": 1,
+    },
+  },
+]
+`;
+
+exports[`DashboardService : statistiques de tâches et validations getPendingValidationsCount renvoie le compte trouvé 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "task",
+      "foreignField": "_id",
+      "from": "tasks",
+      "localField": "taskId",
+    },
+  },
+  {
+    "$unwind": "$task",
+  },
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "task.userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "isValidated": false,
+      "sprint.projectId": {
+        "$in": [
+          "507f1f77bcf86cd799439011",
+        ],
+      },
+    },
+  },
+  {
+    "$count": "count",
+  },
+]
+`;
+
+exports[`DashboardService : statistiques de tâches et validations getTasksStatistics : requête d'agrégation figée et résultat renvoyé 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": {
+        "$in": [
+          "507f1f77bcf86cd799439011",
+        ],
+      },
+    },
+  },
+  {
+    "$group": {
+      "_id": "$sprint.projectId",
+      "completedTasks": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "DONE",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksBlocked": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "STANDBY",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksInProgress": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "INPROGRESS",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksTodo": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "TODO",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "totalTasks": {
+        "$sum": 1,
+      },
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getProjectDetails rassemble sprints, user stories, tâches, réunions, validations et rapports: tâches par statut 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": "507f1f77bcf86cd799439011",
+    },
+  },
+  {
+    "$group": {
+      "_id": "$status",
+      "count": {
+        "$sum": 1,
+      },
+      "tasks": {
+        "$push": {
+          "_id": "$_id",
+          "sprintId": "$sprint._id",
+          "title": "$title",
+          "userStoryId": "$userStoryId",
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getProjectDetails rassemble sprints, user stories, tâches, réunions, validations et rapports: tâches par user story 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": "507f1f77bcf86cd799439011",
+    },
+  },
+  {
+    "$group": {
+      "_id": "$userStoryId",
+      "completedTasks": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "DONE",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "sprintId": {
+        "$first": "$userStory.sprintId",
+      },
+      "sprintTitle": {
+        "$first": "$sprint.title",
+      },
+      "tasksBlocked": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "STANDBY",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksInProgress": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "INPROGRESS",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "totalTasks": {
+        "$sum": 1,
+      },
+      "userStoryTitle": {
+        "$first": "$userStory.title",
+      },
+    },
+  },
+  {
+    "$sort": {
+      "sprintTitle": 1,
+      "userStoryTitle": 1,
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getProjectDetails rassemble sprints, user stories, tâches, réunions, validations et rapports: validations du projet 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "task",
+      "foreignField": "_id",
+      "from": "tasks",
+      "localField": "taskId",
+    },
+  },
+  {
+    "$unwind": "$task",
+  },
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "task.userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": "507f1f77bcf86cd799439011",
+    },
+  },
+  {
+    "$lookup": {
+      "as": "validator",
+      "foreignField": "_id",
+      "from": "users",
+      "localField": "validatorId",
+    },
+  },
+  {
+    "$unwind": "$validator",
+  },
+  {
+    "$group": {
+      "_id": "$isValidated",
+      "count": {
+        "$sum": 1,
+      },
+      "validations": {
+        "$push": {
+          "_id": "$_id",
+          "createdAt": "$createdAt",
+          "meetingId": "$meetingId",
+          "taskId": "$taskId",
+          "taskTitle": "$task.title",
+          "validator": {
+            "_id": "$validator._id",
+            "firstName": "$validator.firstName",
+            "lastName": "$validator.lastName",
+            "role": "$validator.role",
+          },
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getSprintDetails renvoie le sprint, ses user stories et le nombre de tâches par statut: statuts du sprint 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$match": {
+      "userStory.sprintId": "507f1f77bcf86cd799439012",
+    },
+  },
+  {
+    "$group": {
+      "_id": "$status",
+      "count": {
+        "$sum": 1,
+      },
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getSprintDetails renvoie le sprint, ses user stories et le nombre de tâches par statut: user stories du sprint 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$match": {
+      "userStory.sprintId": "507f1f77bcf86cd799439012",
+    },
+  },
+  {
+    "$group": {
+      "_id": "$userStoryId",
+      "completedTasks": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "DONE",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksBlocked": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "STANDBY",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "tasksInProgress": {
+        "$sum": {
+          "$cond": [
+            {
+              "$eq": [
+                "$status",
+                "INPROGRESS",
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+      "totalTasks": {
+        "$sum": 1,
+      },
+      "userStoryTitle": {
+        "$first": "$userStory.title",
+      },
+    },
+  },
+  {
+    "$sort": {
+      "userStoryTitle": 1,
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getTimelineData rassemble réunions, historiques, validations et versions de rapport: historique des tâches 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "task",
+      "foreignField": "_id",
+      "from": "tasks",
+      "localField": "taskId",
+    },
+  },
+  {
+    "$unwind": "$task",
+  },
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "task.userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": {
+        "$in": [
+          "507f1f77bcf86cd799439011",
+        ],
+      },
+    },
+  },
+  {
+    "$lookup": {
+      "as": "changedByUser",
+      "foreignField": "_id",
+      "from": "users",
+      "localField": "changedBy",
+    },
+  },
+  {
+    "$unwind": "$changedByUser",
+  },
+  {
+    "$project": {
+      "_id": 1,
+      "changedBy": {
+        "_id": "$changedByUser._id",
+        "firstName": "$changedByUser.firstName",
+        "lastName": "$changedByUser.lastName",
+      },
+      "date": "$createdAt",
+      "fromStatus": 1,
+      "projectId": "$sprint.projectId",
+      "taskTitle": "$task.title",
+      "toStatus": 1,
+      "type": "TASK_STATUS_CHANGE",
+    },
+  },
+  {
+    "$sort": {
+      "date": -1,
+    },
+  },
+]
+`;
+
+exports[`DashboardService.getTimelineData rassemble réunions, historiques, validations et versions de rapport: validations 1`] = `
+[
+  {
+    "$lookup": {
+      "as": "task",
+      "foreignField": "_id",
+      "from": "tasks",
+      "localField": "taskId",
+    },
+  },
+  {
+    "$unwind": "$task",
+  },
+  {
+    "$lookup": {
+      "as": "userStory",
+      "foreignField": "_id",
+      "from": "userstories",
+      "localField": "task.userStoryId",
+    },
+  },
+  {
+    "$unwind": "$userStory",
+  },
+  {
+    "$lookup": {
+      "as": "sprint",
+      "foreignField": "_id",
+      "from": "sprints",
+      "localField": "userStory.sprintId",
+    },
+  },
+  {
+    "$unwind": "$sprint",
+  },
+  {
+    "$match": {
+      "sprint.projectId": {
+        "$in": [
+          "507f1f77bcf86cd799439011",
+        ],
+      },
+    },
+  },
+  {
+    "$lookup": {
+      "as": "validator",
+      "foreignField": "_id",
+      "from": "users",
+      "localField": "validatorId",
+    },
+  },
+  {
+    "$unwind": "$validator",
+  },
+  {
+    "$project": {
+      "_id": 1,
+      "date": "$createdAt",
+      "isValidated": 1,
+      "projectId": "$sprint.projectId",
+      "taskTitle": "$task.title",
+      "type": "VALIDATION",
+      "validator": {
+        "_id": "$validator._id",
+        "firstName": "$validator.firstName",
+        "lastName": "$validator.lastName",
+        "role": "$validator.role",
+      },
+    },
+  },
+  {
+    "$sort": {
+      "date": -1,
+    },
+  },
+]
+`;

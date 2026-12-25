@@ -1,13 +1,20 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
 
 export const userStoriesSwagger: SwaggerModule = {
   paths: {
     "/api/user-stories": {
-      get: {
+      get: securedOperation({
         tags: ["User Stories"],
         summary: "Retrieve the list of user stories",
         description: "Retrieve user stories belonging to the specified sprint.",
-        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "sprintId",
@@ -18,137 +25,69 @@ export const userStoriesSwagger: SwaggerModule = {
           },
         ],
         responses: {
-          "200": {
-            description: "List successfully retrieved",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    data: {
-                      type: "array",
-                      items: { $ref: "#/components/schemas/UserStory" },
-                    },
-                  },
-                },
+          "200": jsonResponse("List successfully retrieved", {
+            type: "object",
+            properties: {
+              data: {
+                type: "array",
+                items: ref("UserStory"),
               },
             },
-          },
-          "400": { description: "sprintId query parameter is required" },
-          "401": { description: "Unauthorized" },
+          }),
+          "400": response("sprintId query parameter is required"),
+          "401": response("Unauthorized"),
         },
-      },
-      post: {
+      }),
+      post: securedOperation({
         tags: ["User Stories"],
         summary: "Create a new user story",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/CreateUserStoryInput" },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("CreateUserStoryInput")),
         responses: {
-          "201": {
-            description: "User story successfully created",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/UserStoryResponse" },
-              },
-            },
-          },
+          "201": jsonResponse(
+            "User story successfully created",
+            ref("UserStoryResponse"),
+          ),
         },
-      },
+      }),
     },
     "/api/user-stories/{id}": {
-      get: {
+      get: securedOperation({
         tags: ["User Stories"],
         summary: "Get a user story by ID",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
+        parameters: [pathParam("id")],
         responses: {
-          "200": {
-            description: "User story found",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/UserStoryResponse" },
-              },
-            },
-          },
-          "404": { description: "User story not found" },
+          "200": jsonResponse("User story found", ref("UserStoryResponse")),
+          "404": response("User story not found"),
         },
-      },
-      put: {
+      }),
+      put: securedOperation({
         tags: ["User Stories"],
         summary: "Update a user story",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/UpdateUserStoryInput" },
-            },
-          },
-        },
+        parameters: [pathParam("id")],
+        requestBody: jsonBody(ref("UpdateUserStoryInput")),
         responses: {
-          "200": {
-            description: "User story updated successfully",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/UserStoryResponse" },
-              },
-            },
-          },
-          "404": { description: "User story not found" },
+          "200": jsonResponse(
+            "User story updated successfully",
+            ref("UserStoryResponse"),
+          ),
+          "404": response("User story not found"),
         },
-      },
-      delete: {
+      }),
+      delete: securedOperation({
         tags: ["User Stories"],
         summary: "Delete a user story",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
+        parameters: [pathParam("id")],
         responses: {
-          "200": {
-            description: "User story deleted successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    success: { type: "boolean", example: true },
-                    message: { type: "string" },
-                  },
-                },
-              },
+          "200": jsonResponse("User story deleted successfully", {
+            type: "object",
+            properties: {
+              success: { type: "boolean", example: true },
+              message: { type: "string" },
             },
-          },
-          "404": { description: "User story not found" },
+          }),
+          "404": response("User story not found"),
         },
-      },
+      }),
     },
   },
   definitions: {
@@ -178,7 +117,7 @@ export const userStoriesSwagger: SwaggerModule = {
     UserStoryResponse: {
       type: "object",
       properties: {
-        data: { $ref: "#/components/schemas/UserStory" },
+        data: ref("UserStory"),
       },
     },
     CreateUserStoryInput: {

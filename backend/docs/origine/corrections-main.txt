@@ -1,0 +1,25 @@
+﻿
+9f77d7e 2026-03-16 fixing UpdateProject Endpoint+adding new error code
+f64cbb5 2026-03-16 fixing createProject Endpoint
+1cbf76d 2025-12-05 Merge pull request #16 from 2ING-PROJECT/fix/create-task
+ca224f5 2025-12-05 fix requirement of create validation
+bd53f9b 2025-12-04 fixing sprint swagger documentation
+aeb6412 2025-12-04 Merge pull request #12 from 2ING-PROJECT/fix-report
+ea760a2 2025-12-03 potential fixes for file upload
+099f3c7 2025-12-03 fix formating
+c37d458 2025-12-03 fix: mal formated error file
+e611c02 2025-12-02 fixing swagger files
+1d19f99 2025-12-02 fixing sprint controller
+8ebd74d 2025-12-02 fixing app.ts file
+215bf8d 2025-11-24 fixing project controller
+06ceb74 2025-11-24 fixing error constants file
+9ce2fc0 2025-11-20 fixing get all meeting logic with a projectarray
+ad1406d 2025-11-20 fixing output format
+df0a71a 2025-11-20 fixing the errors messages and add userstory and report  erros constraints
+0476f63 2025-11-20  fixing upadate by supervisor and student methods + fixing schedule schema logic
+e0c188d 2025-11-19 Fix UserStoryController and routes, add authorization checks
+140e668 2025-11-19 fix validation docs
+269ce8d 2025-11-17 fix bug in authorization of task , sprint , userStory
+10f554d 2025-10-09 fix validation
+
+

@@ -1,0 +1,87 @@
+﻿{
+    "total":  1,
+    "p":  1,
+    "ps":  500,
+    "paging":  {
+                   "pageIndex":  1,
+                   "pageSize":  500,
+                   "total":  1
+               },
+    "effortTotal":  5,
+    "issues":  [
+                   {
+                       "key":  "55b6ef6f-3723-4263-9595-9ef35d43f258",
+                       "rule":  "typescript:S5689",
+                       "severity":  "MINOR",
+                       "component":  "api-gestion-pfe:src/app.ts",
+                       "project":  "api-gestion-pfe",
+                       "line":  34,
+                       "hash":  "6df76c6f95ed9e8cfb877d44d049ed4e",
+                       "textRange":  {
+                                         "startLine":  34,
+                                         "endLine":  34,
+                                         "startOffset":  6,
+                                         "endOffset":  9
+                                     },
+                       "flows":  [
+
+                                 ],
+                       "status":  "OPEN",
+                       "message":  "This framework implicitly discloses version information by default. Make sure it is safe here.",
+                       "effort":  "5min",
+                       "debt":  "5min",
+                       "author":  "",
+                       "tags":  [
+                                    "cwe",
+                                    "express.js",
+                                    "former-hotspot"
+                                ],
+                       "creationDate":  "2026-12-04T08:43:01+0000",
+                       "updateDate":  "2026-12-04T08:43:01+0000",
+                       "type":  "VULNERABILITY",
+                       "scope":  "MAIN",
+                       "quickFixAvailable":  false,
+                       "messageFormattings":  [
+
+                                              ],
+                       "codeVariants":  [
+
+                                        ],
+                       "cleanCodeAttribute":  "TRUSTWORTHY",
+                       "cleanCodeAttributeCategory":  "RESPONSIBLE",
+                       "impacts":  [
+                                       {
+                                           "softwareQuality":  "SECURITY",
+                                           "severity":  "LOW"
+                                       }
+                                   ],
+                       "issueStatus":  "OPEN",
+                       "prioritizedRule":  false,
+                       "fromSonarQubeUpdate":  false,
+                       "internalTags":  [
+
+                                        ],
+                       "linkedTicketStatus":  "NOT_LINKED"
+                   }
+               ],
+    "components":  [
+                       {
+                           "key":  "api-gestion-pfe:src/app.ts",
+                           "enabled":  true,
+                           "qualifier":  "FIL",
+                           "name":  "app.ts",
+                           "longName":  "src/app.ts",
+                           "path":  "src/app.ts"
+                       },
+                       {
+                           "key":  "api-gestion-pfe",
+                           "enabled":  true,
+                           "qualifier":  "TRK",
+                           "name":  "api-gestion-pfe",
+                           "longName":  "api-gestion-pfe"
+                       }
+                   ],
+    "facets":  [
+
+               ]
+}

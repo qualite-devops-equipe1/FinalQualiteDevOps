@@ -11,11 +11,11 @@ Please read the [CONTRIBUTING.md](CONTRIBUTING.md) file before starting to work 
 
 1.  Clone the repository:
     ```bash
-    git clone https://github.com/2ING-PROJECT/backend.git
+    git clone git clone https://github.com/qualite-devops-equipe1/FinalQualiteDevOps.git
     ```
 2.  Go to the project directory:
     ```bash
-    cd backend
+    cd FinalQualiteDevOps/backend
     ```
 3.  Install the dependencies:
     ```bash
@@ -27,6 +27,16 @@ Please read the [CONTRIBUTING.md](CONTRIBUTING.md) file before starting to work 
 1.  Create a `.env` file at the root of the project.
 2.  Copy the content of `.env.example` into the `.env` file.
 3.  Modify the environment variables in the `.env` file according to your setup.
+
+The required variables are documented in `.env.example`. For a complete local
+environment with MongoDB, copy that file to `.env` and run:
+
+```bash
+docker compose up --build
+```
+
+The API is then available at the configured `API_BASE_URL` and its Swagger
+documentation at `SWAGGER_SERVER_URL/api-docs`.
 
 ## Running the project
 

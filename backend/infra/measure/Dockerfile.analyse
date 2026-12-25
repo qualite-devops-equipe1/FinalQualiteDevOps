@@ -1,0 +1,21 @@
+# Image du service d'analyse reproductible (phase Measure, puis Control)
+FROM node:22-bookworm-slim
+
+ARG GITLEAKS_VERSION=8.24.2
+ARG TRIVY_VERSION=0.70.0
+ARG LIZARD_VERSION=1.26.1
+
+RUN apt-get update \
+   && apt-get install -y --no-install-recommends git grep curl ca-certificates python3 python3-pip \
+   && rm -rf /var/lib/apt/lists/* \
+   && pip3 install --no-cache-dir --break-system-packages "lizard==${LIZARD_VERSION}" \
+   && curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+   | tar -xz -C /usr/local/bin gitleaks \
+   && curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
+   | tar -xz -C /usr/local/bin trivy
+
+COPY analyse.sh resume.js /opt/analyse/
+# sed : retire les fins de ligne Windows (CRLF), sinon le script ne se lance pas
+RUN sed -i 's/\r$//' /opt/analyse/analyse.sh && chmod +x /opt/analyse/analyse.sh
+
+ENTRYPOINT ["/opt/analyse/analyse.sh"]

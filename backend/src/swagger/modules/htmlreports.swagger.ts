@@ -1,14 +1,14 @@
 import { SwaggerModule } from "../swagger.types"
+import { jsonResponse, ref, response, securedOperation } from "../helpers"
 
 export const htmlreportsSwagger: SwaggerModule = {
   paths: {
     "/api/html-reports/projects/{projectId}/sprints/{sprintId}/html-report": {
-      get: {
+      get: securedOperation({
         tags: ["Rapports"],
         summary: "Générer un rapport JSON pour un sprint spécifique",
         description:
           "Génère un rapport JSON détaillé pour un sprint donné avec les statistiques, user stories et tâches. **Accès réservé aux étudiants uniquement.**",
-        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "projectId",
@@ -32,51 +32,32 @@ export const htmlreportsSwagger: SwaggerModule = {
           },
         ],
         responses: {
-          "200": {
-            description: "Rapport JSON généré avec succès",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    success: {
-                      type: "boolean",
-                      example: true
-                    },
-                    data: {
-                      $ref: "#/components/schemas/SprintReport"
-                    }
-                  }
-                }
+          "200": jsonResponse("Rapport JSON généré avec succès", {
+            type: "object",
+            properties: {
+              success: {
+                type: "boolean",
+                example: true,
               },
+              data: ref("SprintReport"),
             },
-          },
-          "400": {
-            description: "Données d'entrée invalides",
-          },
-          "401": {
-            description: "Non authentifié",
-          },
-          "403": {
-            description:
-              "Accès interdit - Réservé aux étudiants uniquement ou non autorisé à accéder à ce projet",
-          },
-          "404": {
-            description: "Projet ou sprint non trouvé",
-          },
-          "500": {
-            description: "Erreur interne du serveur",
-          },
+          }),
+          "400": response("Données d'entrée invalides"),
+          "401": response("Non authentifié"),
+          "403": response(
+            "Accès interdit - Réservé aux étudiants uniquement ou non autorisé à accéder à ce projet",
+          ),
+          "404": response("Projet ou sprint non trouvé"),
+          "500": response("Erreur interne du serveur"),
         },
-      },
+      }),
     },
     "/api/html-reports/projects/{projectId}/global-html-report": {
-      get: {
+      get: securedOperation({
         tags: ["Rapports"],
         summary: "Générer un rapport JSON global du projet",
         description:
           "Génère un rapport JSON complet avec toutes les informations du projet. Inclut les sprints, user stories, tâches, réunions et statistiques globales. **Accès réservé aux étudiants uniquement.**",
-        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "projectId",
@@ -90,43 +71,25 @@ export const htmlreportsSwagger: SwaggerModule = {
           },
         ],
         responses: {
-          "200": {
-            description: "Rapport JSON global généré avec succès",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    success: {
-                      type: "boolean",
-                      example: true
-                    },
-                    data: {
-                      $ref: "#/components/schemas/GlobalReport"
-                    }
-                  }
-                }
+          "200": jsonResponse("Rapport JSON global généré avec succès", {
+            type: "object",
+            properties: {
+              success: {
+                type: "boolean",
+                example: true,
               },
+              data: ref("GlobalReport"),
             },
-          },
-          "400": {
-            description: "Données d'entrée invalides",
-          },
-          "401": {
-            description: "Non authentifié",
-          },
-          "403": {
-            description:
-              "Accès interdit - Réservé aux étudiants uniquement ou non autorisé à accéder à ce projet",
-          },
-          "404": {
-            description: "Projet non trouvé",
-          },
-          "500": {
-            description: "Erreur interne du serveur",
-          },
+          }),
+          "400": response("Données d'entrée invalides"),
+          "401": response("Non authentifié"),
+          "403": response(
+            "Accès interdit - Réservé aux étudiants uniquement ou non autorisé à accéder à ce projet",
+          ),
+          "404": response("Projet non trouvé"),
+          "500": response("Erreur interne du serveur"),
         },
-      },
+      }),
     },
   },
   definitions: {
@@ -138,8 +101,8 @@ export const htmlreportsSwagger: SwaggerModule = {
           properties: {
             id: { type: "string", example: "507f1f77bcf86cd799439011" },
             title: { type: "string", example: "Projet PFE 2024" },
-            description: { type: "string", example: "Description du projet" }
-          }
+            description: { type: "string", example: "Description du projet" },
+          },
         },
         sprint: {
           type: "object",
@@ -149,8 +112,8 @@ export const htmlreportsSwagger: SwaggerModule = {
             status: { type: "string", example: "IN_PROGRESS" },
             startDate: { type: "string", format: "date-time" },
             endDate: { type: "string", format: "date-time" },
-            order: { type: "number", example: 1 }
-          }
+            order: { type: "number", example: 1 },
+          },
         },
         statistics: {
           type: "object",
@@ -161,8 +124,8 @@ export const htmlreportsSwagger: SwaggerModule = {
             standbyTasks: { type: "number", example: 1 },
             todoTasks: { type: "number", example: 1 },
             progress: { type: "number", example: 67 },
-            userStoriesCount: { type: "number", example: 5 }
-          }
+            userStoriesCount: { type: "number", example: 5 },
+          },
         },
         userStories: {
           type: "array",
@@ -188,17 +151,17 @@ export const htmlreportsSwagger: SwaggerModule = {
                       properties: {
                         id: { type: "string" },
                         firstName: { type: "string" },
-                        lastName: { type: "string" }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
+                        lastName: { type: "string" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
-        generatedAt: { type: "string", format: "date-time" }
-      }
+        generatedAt: { type: "string", format: "date-time" },
+      },
     },
     GlobalReport: {
       type: "object",
@@ -218,10 +181,10 @@ export const htmlreportsSwagger: SwaggerModule = {
               properties: {
                 student: { type: "object" },
                 academicSupervisor: { type: "object" },
-                companySupervisor: { type: "object" }
-              }
-            }
-          }
+                companySupervisor: { type: "object" },
+              },
+            },
+          },
         },
         statistics: {
           type: "object",
@@ -239,8 +202,8 @@ export const htmlreportsSwagger: SwaggerModule = {
                 userStoriesCount: { type: "number", example: 12 },
                 meetingsCount: { type: "number", example: 8 },
                 totalEstimatedHours: { type: "number", example: 120 },
-                completedHours: { type: "number", example: 85 }
-              }
+                completedHours: { type: "number", example: 85 },
+              },
             },
             byStatus: {
               type: "object",
@@ -248,10 +211,10 @@ export const htmlreportsSwagger: SwaggerModule = {
                 done: { type: "number", example: 30 },
                 inProgress: { type: "number", example: 8 },
                 standby: { type: "number", example: 4 },
-                todo: { type: "number", example: 3 }
-              }
-            }
-          }
+                todo: { type: "number", example: 3 },
+              },
+            },
+          },
         },
         sprints: {
           type: "array",
@@ -270,11 +233,11 @@ export const htmlreportsSwagger: SwaggerModule = {
                   totalTasks: { type: "number" },
                   doneTasks: { type: "number" },
                   progress: { type: "number" },
-                  userStoriesCount: { type: "number" }
-                }
-              }
-            }
-          }
+                  userStoriesCount: { type: "number" },
+                },
+              },
+            },
+          },
         },
         userStories: {
           type: "array",
@@ -292,8 +255,8 @@ export const htmlreportsSwagger: SwaggerModule = {
                 properties: {
                   totalTasks: { type: "number" },
                   doneTasks: { type: "number" },
-                  progress: { type: "number" }
-                }
+                  progress: { type: "number" },
+                },
               },
               tasks: {
                 type: "array",
@@ -304,12 +267,12 @@ export const htmlreportsSwagger: SwaggerModule = {
                     title: { type: "string" },
                     description: { type: "string" },
                     status: { type: "string" },
-                    estimatedHours: { type: "number" }
-                  }
-                }
-              }
-            }
-          }
+                    estimatedHours: { type: "number" },
+                  },
+                },
+              },
+            },
+          },
         },
         meetings: {
           type: "array",
@@ -321,13 +284,13 @@ export const htmlreportsSwagger: SwaggerModule = {
               plannedDate: { type: "string", format: "date-time" },
               status: { type: "string" },
               plannedBy: { type: "object" },
-              createdAt: { type: "string", format: "date-time" }
-            }
-          }
+              createdAt: { type: "string", format: "date-time" },
+            },
+          },
         },
-        generatedAt: { type: "string", format: "date-time" }
-      }
-    }
+        generatedAt: { type: "string", format: "date-time" },
+      },
+    },
   },
   tags: [
     {

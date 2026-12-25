@@ -1,4 +1,4 @@
-import { Types } from "mongoose"
+import { PipelineStage, Types } from "mongoose"
 import { Project } from "../models/project"
 import { Sprint } from "../models/sprint"
 import { Task } from "../models/task"
@@ -7,6 +7,41 @@ import { Meeting } from "../models/meeting"
 import { ReportVersion } from "../models/reportVersion"
 import { Validation } from "../models/validation"
 import { TaskStatus, MeetingStatus, SprintStatus } from "../models/enums"
+import { lookupAndUnwind } from "../util/projectAccess"
+
+// Briques communes des requêtes d'agrégation du tableau de bord.
+
+// Tâche -> user story -> sprint (pour rattacher une tâche à son projet)
+const fromTaskToSprint = [
+  ...lookupAndUnwind("userstories", "userStoryId", "userStory"),
+  ...lookupAndUnwind("sprints", "userStory.sprintId", "sprint"),
+]
+
+// Document qui référence une tâche (historique, validation) -> tâche -> user story -> sprint
+const fromRecordToSprint = [
+  ...lookupAndUnwind("tasks", "taskId", "task"),
+  ...lookupAndUnwind("userstories", "task.userStoryId", "userStory"),
+  ...lookupAndUnwind("sprints", "userStory.sprintId", "sprint"),
+]
+
+// Compteur d'un groupe : nombre de tâches ayant un statut donné
+const countWithStatus = (status: TaskStatus) => ({
+  $sum: { $cond: [{ $eq: ["$status", status] }, 1, 0] as [unknown, number, number] },
+})
+
+const taskCountsByStatus = {
+  completedTasks: countWithStatus(TaskStatus.DONE),
+  tasksInProgress: countWithStatus(TaskStatus.IN_PROGRESS),
+  tasksBlocked: countWithStatus(TaskStatus.STANDBY),
+}
+
+// Champs publics d'un utilisateur joint par $lookup sous l'alias donné
+const userRef = (alias: string, withRole = false) => ({
+  _id: `$${alias}._id`,
+  firstName: `$${alias}.firstName`,
+  lastName: `$${alias}.lastName`,
+  ...(withRole ? { role: `$${alias}.role` } : {}),
+})
 
 class DashboardService {
   async getUserProjects(userId: string) {
@@ -48,47 +83,9 @@ class DashboardService {
           .lean(),
 
         TaskHistory.aggregate([
-          {
-            $lookup: {
-              from: "tasks",
-              localField: "taskId",
-              foreignField: "_id",
-              as: "task",
-            },
-          },
-          { $unwind: "$task" },
-          {
-            $lookup: {
-              from: "userstories",
-              localField: "task.userStoryId",
-              foreignField: "_id",
-              as: "userStory",
-            },
-          },
-          { $unwind: "$userStory" },
-          {
-            $lookup: {
-              from: "sprints",
-              localField: "userStory.sprintId",
-              foreignField: "_id",
-              as: "sprint",
-            },
-          },
-          { $unwind: "$sprint" },
-          {
-            $match: {
-              "sprint.projectId": { $in: projectIds },
-            },
-          },
-          {
-            $lookup: {
-              from: "users",
-              localField: "changedBy",
-              foreignField: "_id",
-              as: "changedByUser",
-            },
-          },
-          { $unwind: "$changedByUser" },
+          ...fromRecordToSprint,
+          { $match: { "sprint.projectId": { $in: projectIds } } },
+          ...lookupAndUnwind("users", "changedBy", "changedByUser"),
           {
             $project: {
               _id: 1,
@@ -97,11 +94,7 @@ class DashboardService {
               taskTitle: "$task.title",
               fromStatus: 1,
               toStatus: 1,
-              changedBy: {
-                _id: "$changedByUser._id",
-                firstName: "$changedByUser.firstName",
-                lastName: "$changedByUser.lastName",
-              },
+              changedBy: userRef("changedByUser"),
               projectId: "$sprint.projectId",
             },
           },
@@ -109,47 +102,9 @@ class DashboardService {
         ]),
 
         Validation.aggregate([
-          {
-            $lookup: {
-              from: "tasks",
-              localField: "taskId",
-              foreignField: "_id",
-              as: "task",
-            },
-          },
-          { $unwind: "$task" },
-          {
-            $lookup: {
-              from: "userstories",
-              localField: "task.userStoryId",
-              foreignField: "_id",
-              as: "userStory",
-            },
-          },
-          { $unwind: "$userStory" },
-          {
-            $lookup: {
-              from: "sprints",
-              localField: "userStory.sprintId",
-              foreignField: "_id",
-              as: "sprint",
-            },
-          },
-          { $unwind: "$sprint" },
-          {
-            $match: {
-              "sprint.projectId": { $in: projectIds },
-            },
-          },
-          {
-            $lookup: {
-              from: "users",
-              localField: "validatorId",
-              foreignField: "_id",
-              as: "validator",
-            },
-          },
-          { $unwind: "$validator" },
+          ...fromRecordToSprint,
+          { $match: { "sprint.projectId": { $in: projectIds } } },
+          ...lookupAndUnwind("users", "validatorId", "validator"),
           {
             $project: {
               _id: 1,
@@ -157,12 +112,7 @@ class DashboardService {
               date: "$createdAt",
               taskTitle: "$task.title",
               isValidated: 1,
-              validator: {
-                _id: "$validator._id",
-                firstName: "$validator.firstName",
-                lastName: "$validator.lastName",
-                role: "$validator.role",
-              },
+              validator: userRef("validator", true),
               projectId: "$sprint.projectId",
             },
           },
@@ -182,49 +132,14 @@ class DashboardService {
 
   async getTasksStatistics(projectIds: Types.ObjectId[]) {
     const tasksStats = await Task.aggregate([
-      {
-        $lookup: {
-          from: "userstories",
-          localField: "userStoryId",
-          foreignField: "_id",
-          as: "userStory",
-        },
-      },
-      { $unwind: "$userStory" },
-      {
-        $lookup: {
-          from: "sprints",
-          localField: "userStory.sprintId",
-          foreignField: "_id",
-          as: "sprint",
-        },
-      },
-      { $unwind: "$sprint" },
-      {
-        $match: {
-          "sprint.projectId": { $in: projectIds },
-        },
-      },
+      ...fromTaskToSprint,
+      { $match: { "sprint.projectId": { $in: projectIds } } },
       {
         $group: {
           _id: "$sprint.projectId",
           totalTasks: { $sum: 1 },
-          completedTasks: {
-            $sum: { $cond: [{ $eq: ["$status", TaskStatus.DONE] }, 1, 0] },
-          },
-          tasksInProgress: {
-            $sum: {
-              $cond: [{ $eq: ["$status", TaskStatus.IN_PROGRESS] }, 1, 0],
-            },
-          },
-          tasksBlocked: {
-            $sum: {
-              $cond: [{ $eq: ["$status", TaskStatus.STANDBY] }, 1, 0],
-            },
-          },
-          tasksTodo: {
-            $sum: { $cond: [{ $eq: ["$status", TaskStatus.TO_DO] }, 1, 0] },
-          },
+          ...taskCountsByStatus,
+          tasksTodo: countWithStatus(TaskStatus.TO_DO),
         },
       },
     ])
@@ -258,33 +173,7 @@ class DashboardService {
 
   async getPendingValidationsCount(projectIds: Types.ObjectId[]) {
     const result = await Validation.aggregate([
-      {
-        $lookup: {
-          from: "tasks",
-          localField: "taskId",
-          foreignField: "_id",
-          as: "task",
-        },
-      },
-      { $unwind: "$task" },
-      {
-        $lookup: {
-          from: "userstories",
-          localField: "task.userStoryId",
-          foreignField: "_id",
-          as: "userStory",
-        },
-      },
-      { $unwind: "$userStory" },
-      {
-        $lookup: {
-          from: "sprints",
-          localField: "userStory.sprintId",
-          foreignField: "_id",
-          as: "sprint",
-        },
-      },
-      { $unwind: "$sprint" },
+      ...fromRecordToSprint,
       {
         $match: {
           "sprint.projectId": { $in: projectIds },
@@ -316,27 +205,8 @@ class DashboardService {
         Sprint.find({ projectId }).sort({ order: 1 }).lean(),
 
         Task.aggregate([
-          {
-            $lookup: {
-              from: "userstories",
-              localField: "userStoryId",
-              foreignField: "_id",
-              as: "userStory",
-            },
-          },
-          { $unwind: "$userStory" },
-          {
-            $lookup: {
-              from: "sprints",
-              localField: "userStory.sprintId",
-              foreignField: "_id",
-              as: "sprint",
-            },
-          },
-          { $unwind: "$sprint" },
-          {
-            $match: { "sprint.projectId": new Types.ObjectId(projectId) },
-          },
+          ...fromTaskToSprint,
+          { $match: { "sprint.projectId": new Types.ObjectId(projectId) } },
           {
             $group: {
               _id: "$userStoryId",
@@ -344,46 +214,15 @@ class DashboardService {
               sprintId: { $first: "$userStory.sprintId" },
               sprintTitle: { $first: "$sprint.title" },
               totalTasks: { $sum: 1 },
-              completedTasks: {
-                $sum: { $cond: [{ $eq: ["$status", TaskStatus.DONE] }, 1, 0] },
-              },
-              tasksInProgress: {
-                $sum: {
-                  $cond: [{ $eq: ["$status", TaskStatus.IN_PROGRESS] }, 1, 0],
-                },
-              },
-              tasksBlocked: {
-                $sum: {
-                  $cond: [{ $eq: ["$status", TaskStatus.STANDBY] }, 1, 0],
-                },
-              },
+              ...taskCountsByStatus,
             },
           },
           { $sort: { sprintTitle: 1, userStoryTitle: 1 } },
         ]),
 
         Task.aggregate([
-          {
-            $lookup: {
-              from: "userstories",
-              localField: "userStoryId",
-              foreignField: "_id",
-              as: "userStory",
-            },
-          },
-          { $unwind: "$userStory" },
-          {
-            $lookup: {
-              from: "sprints",
-              localField: "userStory.sprintId",
-              foreignField: "_id",
-              as: "sprint",
-            },
-          },
-          { $unwind: "$sprint" },
-          {
-            $match: { "sprint.projectId": new Types.ObjectId(projectId) },
-          },
+          ...fromTaskToSprint,
+          { $match: { "sprint.projectId": new Types.ObjectId(projectId) } },
           {
             $group: {
               _id: "$status",
@@ -407,45 +246,9 @@ class DashboardService {
           .lean(),
 
         Validation.aggregate([
-          {
-            $lookup: {
-              from: "tasks",
-              localField: "taskId",
-              foreignField: "_id",
-              as: "task",
-            },
-          },
-          { $unwind: "$task" },
-          {
-            $lookup: {
-              from: "userstories",
-              localField: "task.userStoryId",
-              foreignField: "_id",
-              as: "userStory",
-            },
-          },
-          { $unwind: "$userStory" },
-          {
-            $lookup: {
-              from: "sprints",
-              localField: "userStory.sprintId",
-              foreignField: "_id",
-              as: "sprint",
-            },
-          },
-          { $unwind: "$sprint" },
-          {
-            $match: { "sprint.projectId": new Types.ObjectId(projectId) },
-          },
-          {
-            $lookup: {
-              from: "users",
-              localField: "validatorId",
-              foreignField: "_id",
-              as: "validator",
-            },
-          },
-          { $unwind: "$validator" },
+          ...fromRecordToSprint,
+          { $match: { "sprint.projectId": new Types.ObjectId(projectId) } },
+          ...lookupAndUnwind("users", "validatorId", "validator"),
           {
             $group: {
               _id: "$isValidated",
@@ -455,12 +258,7 @@ class DashboardService {
                   _id: "$_id",
                   taskId: "$taskId",
                   taskTitle: "$task.title",
-                  validator: {
-                    _id: "$validator._id",
-                    firstName: "$validator.firstName",
-                    lastName: "$validator.lastName",
-                    role: "$validator.role",
-                  },
+                  validator: userRef("validator", true),
                   createdAt: "$createdAt",
                   meetingId: "$meetingId",
                 },
@@ -576,62 +374,28 @@ class DashboardService {
   }
 
   async getSprintDetails(sprintId: string) {
+    const inSprint: PipelineStage[] = [
+      ...lookupAndUnwind("userstories", "userStoryId", "userStory"),
+      { $match: { "userStory.sprintId": new Types.ObjectId(sprintId) } },
+    ]
+
     const [sprint, userStoriesStats, tasksByStatus] = await Promise.all([
       Sprint.findById(sprintId).lean(),
       Task.aggregate([
-        {
-          $lookup: {
-            from: "userstories",
-            localField: "userStoryId",
-            foreignField: "_id",
-            as: "userStory",
-          },
-        },
-        { $unwind: "$userStory" },
-        {
-          $match: { "userStory.sprintId": new Types.ObjectId(sprintId) },
-        },
+        ...inSprint,
         {
           $group: {
             _id: "$userStoryId",
             userStoryTitle: { $first: "$userStory.title" },
             totalTasks: { $sum: 1 },
-            completedTasks: {
-              $sum: { $cond: [{ $eq: ["$status", TaskStatus.DONE] }, 1, 0] },
-            },
-            tasksInProgress: {
-              $sum: {
-                $cond: [{ $eq: ["$status", TaskStatus.IN_PROGRESS] }, 1, 0],
-              },
-            },
-            tasksBlocked: {
-              $sum: {
-                $cond: [{ $eq: ["$status", TaskStatus.STANDBY] }, 1, 0],
-              },
-            },
+            ...taskCountsByStatus,
           },
         },
         { $sort: { userStoryTitle: 1 } },
       ]),
       Task.aggregate([
-        {
-          $lookup: {
-            from: "userstories",
-            localField: "userStoryId",
-            foreignField: "_id",
-            as: "userStory",
-          },
-        },
-        { $unwind: "$userStory" },
-        {
-          $match: { "userStory.sprintId": new Types.ObjectId(sprintId) },
-        },
-        {
-          $group: {
-            _id: "$status",
-            count: { $sum: 1 },
-          },
-        },
+        ...inSprint,
+        { $group: { _id: "$status", count: { $sum: 1 } } },
       ]),
     ])
 

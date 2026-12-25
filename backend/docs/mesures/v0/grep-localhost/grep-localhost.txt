@@ -1,0 +1,30 @@
+Mesure réalisée depuis backend/ sur le code identique à v0-baseline
+(git diff v0-baseline -- src/ ne signale aucun changement).
+
+$ grep -rn "localhost" src/
+src/controllers/report.controller.ts:19:      const filePath = `http://localhost:3000/api/reports/report-file/${req.file.filename}` // TODO: hard coded url
+src/swagger/swagger.manager.ts:24:          url: "http://localhost:3000",
+src/swagger/swagger.ts:19:        url: "http://localhost:3000",
+src/server.ts:19:  console.log(` Documentation Swagger: http://localhost:${PORT}/api-docs`)
+src/server.ts:20:  console.log(` JSON Swagger: http://localhost:${PORT}/api-docs/json`)
+src/server.ts:21:  console.log(` Modules: http://localhost:${PORT}/api-docs/modules`)
+src/app.ts:76:  origin: 'http://localhost:5173',
+
+Fichiers contenant "localhost" :
+5
+
+Occurrences "localhost" :
+7
+
+$ grep -rnE "127\.0\.0\.1|https?://" src/
+src/controllers/report.controller.ts:19:      const filePath = `http://localhost:3000/api/reports/report-file/${req.file.filename}` // TODO: hard coded url
+src/controllers/auth.controller.ts:44:        await bcrypt.compare(req.body.password, TEST_HASH) // fake check for timing attack https://en.wikipedia.org/wiki/Timing_attack
+src/swagger/swagger.manager.ts:24:          url: "http://localhost:3000",
+src/swagger/swagger.ts:19:        url: "http://localhost:3000",
+src/server.ts:19:  console.log(` Documentation Swagger: http://localhost:${PORT}/api-docs`)
+src/server.ts:20:  console.log(` JSON Swagger: http://localhost:${PORT}/api-docs/json`)
+src/server.ts:21:  console.log(` Modules: http://localhost:${PORT}/api-docs/modules`)
+src/app.ts:76:  origin: 'http://localhost:5173',
+src/util/seed.ts:114:      fileUrl: "https://example.com/report.pdf",
+
+Version : grep (GNU grep) 3.11

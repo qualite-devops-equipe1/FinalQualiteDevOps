@@ -1,4 +1,5 @@
 import { Response, NextFunction } from "express"
+import { Types } from "mongoose"
 import { AuthRequest } from "../middlewares/auth.middleware"
 import { Sprint } from "../models/sprint"
 import { Project } from "../models/project"
@@ -10,6 +11,107 @@ import {
 } from "../schemas/sprint.schema"
 import sprintService from "../services/sprint.service"
 import { UserRole, SprintStatus } from "../models/enums"
+
+type SprintRef = { _id: Types.ObjectId; projectId: Types.ObjectId; order: number }
+
+type SprintUpdate = {
+  title?: string
+  startDate?: Date
+  endDate?: Date
+  order?: number
+  status?: SprintStatus
+}
+
+// Charge le sprint et son projet ; échoue si l'utilisateur n'est pas l'étudiant du projet.
+const loadOwnedSprint = async (user: AuthRequest["user"], sprintId: string) => {
+  if (!user) {
+    throw new HttpError(401, errors.AUTH.UNAUTHORIZED)
+  }
+
+  const sprint = await Sprint.findById(sprintId)
+  if (!sprint) {
+    throw new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND)
+  }
+
+  const project = await Project.findById(sprint.projectId)
+  if (!project || project.student?.toString() !== user.id) {
+    throw new HttpError(403, errors.AUTH.FORBIDDEN_ROLE)
+  }
+
+  return { sprint, project }
+}
+
+const buildSprintUpdate = (body: TupdateSprintSchema): SprintUpdate => {
+  const { title, startDate, endDate, order, status } = body
+  const updateData: SprintUpdate = {}
+
+  if (title !== undefined) updateData.title = title
+  if (startDate !== undefined) updateData.startDate = new Date(startDate)
+  if (endDate !== undefined) updateData.endDate = new Date(endDate)
+  if (order !== undefined) updateData.order = order
+  if (status !== undefined) updateData.status = status
+
+  return updateData
+}
+
+const assertStartBeforeEnd = (updateData: SprintUpdate) => {
+  const { startDate, endDate } = updateData
+  if (startDate && endDate && startDate >= endDate) {
+    throw new HttpError(400, errors.SPRINT.INVALID_END_DATE)
+  }
+}
+
+const assertWithinProject = (
+  startDate: Date,
+  endDate: Date,
+  project: { startDate: Date; endDate: Date },
+) => {
+  if (startDate < project.startDate || endDate > project.endDate) {
+    throw new HttpError(400, errors.SPRINT.NOT_IN_PROJECT_DATES)
+  }
+}
+
+const assertOrderAvailable = async (
+  sprint: SprintRef,
+  order: number | undefined,
+) => {
+  if (order === undefined || order === sprint.order) return
+
+  const existingSprintWithOrder = await Sprint.findOne({
+    projectId: sprint.projectId,
+    order,
+    _id: { $ne: sprint._id },
+  })
+  if (existingSprintWithOrder) {
+    throw new HttpError(400, errors.SPRINT.ORDER_EXISTS)
+  }
+}
+
+const assertNoOverlapWithNeighbours = async (
+  sprint: SprintRef,
+  newOrder: number,
+  newStartDate: Date,
+  newEndDate: Date,
+) => {
+  const otherSprints = await Sprint.find({
+    projectId: sprint.projectId,
+    _id: { $ne: sprint._id },
+  }).sort({ order: 1 })
+
+  const prevSprint = otherSprints
+    .filter((s) => s.order < newOrder)
+    .sort((a, b) => b.order - a.order)[0]
+  const nextSprint = otherSprints
+    .filter((s) => s.order > newOrder)
+    .sort((a, b) => a.order - b.order)[0]
+
+  if (prevSprint && newStartDate < prevSprint.endDate) {
+    throw new HttpError(400, errors.SPRINT.START_BEFORE_PREVIOUS_END)
+  }
+  if (nextSprint && newEndDate > nextSprint.startDate) {
+    throw new HttpError(400, errors.SPRINT.END_AFTER_NEXT_START)
+  }
+}
 
 export const sprintController = {
   createSprint: async (
@@ -172,78 +274,22 @@ export const sprintController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
+      const { sprint, project } = await loadOwnedSprint(req.user, req.params.id)
 
-      const sprint = await Sprint.findById(req.params.id)
-      if (!sprint) {
-        return next(new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND))
-      }
-
-      const project = await Project.findById(sprint.projectId)
-      if (!project || project.student?.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
-
-      const { title, startDate, endDate, order, status } = req.body
-      const updateData: {
-        title?: string
-        startDate?: Date
-        endDate?: Date
-        order?: number
-        status?: SprintStatus
-      } = {}
-
-      if (title !== undefined) updateData.title = title
-      if (startDate !== undefined) updateData.startDate = new Date(startDate)
-      if (endDate !== undefined) updateData.endDate = new Date(endDate)
-      if (order !== undefined) updateData.order = order
-      if (status !== undefined) updateData.status = status
-
-      if (updateData.startDate && updateData.endDate) {
-        if (updateData.startDate >= updateData.endDate) {
-          return next(new HttpError(400, errors.SPRINT.INVALID_END_DATE))
-        }
-      }
+      const updateData = buildSprintUpdate(req.body)
+      assertStartBeforeEnd(updateData)
 
       const newStartDate = updateData.startDate ?? sprint.startDate
       const newEndDate = updateData.endDate ?? sprint.endDate
-      if (newStartDate < project.startDate || newEndDate > project.endDate) {
-        return next(new HttpError(400, errors.SPRINT.NOT_IN_PROJECT_DATES))
-      }
+      assertWithinProject(newStartDate, newEndDate, project)
 
-      if (order !== undefined && order !== sprint.order) {
-        const existingSprintWithOrder = await Sprint.findOne({
-          projectId: sprint.projectId,
-          order,
-          _id: { $ne: sprint._id },
-        })
-        if (existingSprintWithOrder) {
-          return next(new HttpError(400, errors.SPRINT.ORDER_EXISTS))
-        }
-      }
-
-      const otherSprints = await Sprint.find({
-        projectId: sprint.projectId,
-        _id: { $ne: sprint._id },
-      }).sort({ order: 1 })
-
-      const newOrder = order ?? sprint.order
-
-      const prevSprint = otherSprints
-        .filter((s) => s.order < newOrder)
-        .sort((a, b) => b.order - a.order)[0]
-      const nextSprint = otherSprints
-        .filter((s) => s.order > newOrder)
-        .sort((a, b) => a.order - b.order)[0]
-
-      if (prevSprint && newStartDate < prevSprint.endDate) {
-        return next(new HttpError(400, errors.SPRINT.START_BEFORE_PREVIOUS_END))
-      }
-      if (nextSprint && newEndDate > nextSprint.startDate) {
-        return next(new HttpError(400, errors.SPRINT.END_AFTER_NEXT_START))
-      }
+      await assertOrderAvailable(sprint, updateData.order)
+      await assertNoOverlapWithNeighbours(
+        sprint,
+        updateData.order ?? sprint.order,
+        newStartDate,
+        newEndDate,
+      )
 
       const updatedSprint = await Sprint.findByIdAndUpdate(
         req.params.id,
@@ -268,19 +314,7 @@ export const sprintController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
-
-      const sprint = await Sprint.findById(req.params.id)
-      if (!sprint) {
-        return next(new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND))
-      }
-
-      const project = await Project.findById(sprint.projectId)
-      if (!project || project.student?.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
+      await loadOwnedSprint(req.user, req.params.id)
 
       await Sprint.findByIdAndDelete(req.params.id)
 
