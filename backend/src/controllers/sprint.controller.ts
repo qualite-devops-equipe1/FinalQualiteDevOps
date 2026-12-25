@@ -22,6 +22,25 @@ type SprintUpdate = {
   status?: SprintStatus
 }
 
+// Charge le sprint et son projet ; échoue si l'utilisateur n'est pas l'étudiant du projet.
+const loadOwnedSprint = async (user: AuthRequest["user"], sprintId: string) => {
+  if (!user) {
+    throw new HttpError(401, errors.AUTH.UNAUTHORIZED)
+  }
+
+  const sprint = await Sprint.findById(sprintId)
+  if (!sprint) {
+    throw new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND)
+  }
+
+  const project = await Project.findById(sprint.projectId)
+  if (!project || project.student?.toString() !== user.id) {
+    throw new HttpError(403, errors.AUTH.FORBIDDEN_ROLE)
+  }
+
+  return { sprint, project }
+}
+
 const buildSprintUpdate = (body: TupdateSprintSchema): SprintUpdate => {
   const { title, startDate, endDate, order, status } = body
   const updateData: SprintUpdate = {}
@@ -255,19 +274,7 @@ export const sprintController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
-
-      const sprint = await Sprint.findById(req.params.id)
-      if (!sprint) {
-        return next(new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND))
-      }
-
-      const project = await Project.findById(sprint.projectId)
-      if (!project || project.student?.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
+      const { sprint, project } = await loadOwnedSprint(req.user, req.params.id)
 
       const updateData = buildSprintUpdate(req.body)
       assertStartBeforeEnd(updateData)
@@ -307,19 +314,7 @@ export const sprintController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
-
-      const sprint = await Sprint.findById(req.params.id)
-      if (!sprint) {
-        return next(new HttpError(404, errors.SPRINT.SPRINT_NOTFOUND))
-      }
-
-      const project = await Project.findById(sprint.projectId)
-      if (!project || project.student?.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
+      await loadOwnedSprint(req.user, req.params.id)
 
       await Sprint.findByIdAndDelete(req.params.id)
 

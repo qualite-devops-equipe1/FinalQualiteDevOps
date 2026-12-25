@@ -19,6 +19,25 @@ type ProjectUpdate = {
   state?: string
 }
 
+// Échoue si le projet n'existe pas ou si l'utilisateur n'en est pas l'étudiant.
+const assertIsProjectStudent = async (
+  user: AuthRequest["user"],
+  projectId: string,
+) => {
+  if (!user) {
+    throw new HttpError(401, errors.AUTH.UNAUTHORIZED)
+  }
+
+  const project = await Project.findById(projectId)
+  if (!project) {
+    throw new HttpError(404, errors.PROJECT.NO_PROJECT)
+  }
+
+  if (!project.student || project.student.toString() !== user.id) {
+    throw new HttpError(403, errors.AUTH.FORBIDDEN_ROLE)
+  }
+}
+
 const buildProjectUpdate = (body: TupdateProjectSchema): ProjectUpdate => {
   const { title, description, startDate, endDate, state } = body
   const updateData: ProjectUpdate = {}
@@ -303,18 +322,7 @@ export const projectController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
-
-      const project = await Project.findById(req.params.id)
-      if (!project) {
-        return next(new HttpError(404, errors.PROJECT.NO_PROJECT))
-      }
-
-      if (!project.student || project.student.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
+      await assertIsProjectStudent(req.user, req.params.id)
 
       await Project.findByIdAndDelete(req.params.id)
 
@@ -333,18 +341,7 @@ export const projectController = {
     next: NextFunction,
   ) => {
     try {
-      if (!req.user) {
-        return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
-      }
-
-      const project = await Project.findById(req.params.id)
-      if (!project) {
-        return next(new HttpError(404, errors.PROJECT.NO_PROJECT))
-      }
-
-      if (!project.student || project.student.toString() !== req.user.id) {
-        return next(new HttpError(403, errors.AUTH.FORBIDDEN_ROLE))
-      }
+      await assertIsProjectStudent(req.user, req.params.id)
 
       const updatedProject = await Project.findByIdAndUpdate(
         req.params.id,
