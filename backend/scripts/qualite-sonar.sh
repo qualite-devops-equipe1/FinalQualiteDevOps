@@ -11,7 +11,9 @@
 #   SEUIL_COUVERTURE   couverture de lignes minimale, en %   (contrat : 60, services)
 #   SEUIL_COMPLEXITE   nombre maximal de fonctions de complexité cognitive > 15 (contrat : 0)
 #   SEUIL_BUGS         nombre maximal de bugs                (contrat : 0)
-#   SEUIL_DETTE        ratio de dette technique maximal, en % (contrat : 5)
+#   SEUIL_DETTE        ratio de dette technique maximal, en % (contrat : 5, soit la note A)
+#   SEUIL_VULNERABILITES  nombre maximal de vulnérabilités   (guide Control : 0)
+#   SEUIL_HOTSPOTS_REVUS  part minimale de hotspots revus, en % (guide Control : 100)
 
 set -euo pipefail
 
@@ -20,6 +22,8 @@ SEUIL_COUVERTURE="${SEUIL_COUVERTURE:-60}"
 SEUIL_COMPLEXITE="${SEUIL_COMPLEXITE:-0}"
 SEUIL_BUGS="${SEUIL_BUGS:-0}"
 SEUIL_DETTE="${SEUIL_DETTE:-5}"
+SEUIL_VULNERABILITES="${SEUIL_VULNERABILITES:-0}"
+SEUIL_HOTSPOTS_REVUS="${SEUIL_HOTSPOTS_REVUS:-100}"
 
 SONAR_URL="http://localhost:9000"
 PROJECT_KEY="api-gestion-pfe"
@@ -115,7 +119,8 @@ api -X POST "$SONAR_URL/api/qualityprofiles/add_project" \
 
 echo "-- Quality Gate"
 # Quality Gate du contrat (section 3, niveau 1) : bloque si la duplication, les bugs ou la dette
-# sont trop élevés, ou si la couverture est trop basse. La complexité cognitive est contrôlée plus bas.
+# sont trop élevés, ou si la couverture est trop basse. S'y ajoutent les vulnérabilités et les
+# hotspots (guide Control). La complexité cognitive est contrôlée plus bas.
 api -X POST "$SONAR_URL/api/qualitygates/create" --data-urlencode "name=$GATE_NAME" > /dev/null
 condition() {
   api -X POST "$SONAR_URL/api/qualitygates/create_condition" \
@@ -125,6 +130,8 @@ condition duplicated_lines_density GT "$SEUIL_DUPLICATION"
 condition line_coverage LT "$SEUIL_COUVERTURE"
 condition bugs GT "$SEUIL_BUGS"
 condition sqale_debt_ratio GT "$SEUIL_DETTE"
+condition vulnerabilities GT "$SEUIL_VULNERABILITES"
+condition security_hotspots_reviewed LT "$SEUIL_HOTSPOTS_REVUS"
 api -X POST "$SONAR_URL/api/qualitygates/select" \
   --data-urlencode "gateName=$GATE_NAME" -d "projectKey=$PROJECT_KEY" > /dev/null
 
@@ -140,11 +147,15 @@ docker run --rm --network host \
   -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300 || scan_rc=$?
 
 echo "== 4. Export des mesures (mêmes indicateurs qu'en v0)"
-METRICS="ncloc,files,functions,classes,complexity,cognitive_complexity,duplicated_lines_density,duplicated_blocks,duplicated_files,coverage,line_coverage,code_smells,bugs,vulnerabilities,sqale_index,sqale_debt_ratio"
+METRICS="ncloc,files,functions,classes,complexity,cognitive_complexity,duplicated_lines_density,duplicated_blocks,duplicated_files,coverage,line_coverage,code_smells,bugs,vulnerabilities,security_hotspots,security_hotspots_reviewed,sqale_index,sqale_debt_ratio,sqale_rating"
 api "$SONAR_URL/api/measures/component?component=$PROJECT_KEY&metricKeys=$METRICS" \
   > "$EXPORT_DIR/sonar-mesures.json"
 api "$SONAR_URL/api/issues/search?componentKeys=$PROJECT_KEY&resolved=false&ps=500" \
   > "$EXPORT_DIR/sonar-issues.json"
+api "$SONAR_URL/api/hotspots/search?project=$PROJECT_KEY&ps=500" \
+  > "$EXPORT_DIR/sonar-hotspots.json"
+api "$SONAR_URL/api/qualitygates/project_status?projectKey=$PROJECT_KEY" \
+  > "$EXPORT_DIR/sonar-quality-gate.json"
 
 echo "== 5. Fonctions de complexité cognitive > 15 (règle S3776)"
 api "$SONAR_URL/api/issues/search?componentKeys=$PROJECT_KEY&rules=typescript:S3776&resolved=false&ps=500" \
@@ -156,9 +167,13 @@ duplication="$(jq -r '.component.measures[] | select(.metric=="duplicated_lines_
 couverture="$(jq -r '.component.measures[] | select(.metric=="line_coverage") | .value' "$EXPORT_DIR/sonar-mesures.json")"
 bugs="$(jq -r '.component.measures[] | select(.metric=="bugs") | .value' "$EXPORT_DIR/sonar-mesures.json")"
 dette="$(jq -r '.component.measures[] | select(.metric=="sqale_debt_ratio") | .value' "$EXPORT_DIR/sonar-mesures.json")"
+vulnerabilites="$(jq -r '.component.measures[] | select(.metric=="vulnerabilities") | .value' "$EXPORT_DIR/sonar-mesures.json")"
+hotspots_revus="$(jq -r '.component.measures[] | select(.metric=="security_hotspots_reviewed") | .value' "$EXPORT_DIR/sonar-mesures.json")"
+# Sans aucun hotspot, SonarQube ne calcule pas ce pourcentage : il n'y a rien à revoir.
+[ -n "$hotspots_revus" ] || hotspots_revus=100
 
 # Mesure absente (pas de rapport de couverture, par exemple) : on la compte comme 0.
-: "${duplication:=0}" "${couverture:=0}" "${bugs:=0}" "${dette:=0}"
+: "${duplication:=0}" "${couverture:=0}" "${bugs:=0}" "${dette:=0}" "${vulnerabilites:=0}"
 
 verdict() { [ "$1" = "ok" ] && echo "OK" || echo "KO"; }
 dup_ok=ok;   awk "BEGIN{exit !($duplication <= $SEUIL_DUPLICATION)}" || dup_ok=ko
@@ -166,6 +181,8 @@ cov_ok=ok;   awk "BEGIN{exit !($couverture >= $SEUIL_COUVERTURE)}"  || cov_ok=ko
 cpx_ok=ok;   [ "$complexes" -le "$SEUIL_COMPLEXITE" ] || cpx_ok=ko
 bug_ok=ok;   [ "$bugs" -le "$SEUIL_BUGS" ] || bug_ok=ko
 det_ok=ok;   awk "BEGIN{exit !($dette <= $SEUIL_DETTE)}" || det_ok=ko
+vul_ok=ok;   [ "$vulnerabilites" -le "$SEUIL_VULNERABILITES" ] || vul_ok=ko
+hot_ok=ok;   awk "BEGIN{exit !($hotspots_revus >= $SEUIL_HOTSPOTS_REVUS)}" || hot_ok=ko
 
 resume="| Indicateur | Valeur | Seuil | |
 |---|---|---|---|
@@ -173,14 +190,17 @@ resume="| Indicateur | Valeur | Seuil | |
 | Couverture de lignes (services) | ${couverture} % | ≥ ${SEUIL_COUVERTURE} % | $(verdict $cov_ok) |
 | Fonctions de complexité cognitive > 15 | ${complexes} | ≤ ${SEUIL_COMPLEXITE} | $(verdict $cpx_ok) |
 | Bugs | ${bugs} | ≤ ${SEUIL_BUGS} | $(verdict $bug_ok) |
-| Ratio de dette technique | ${dette} % | ≤ ${SEUIL_DETTE} % | $(verdict $det_ok) |"
+| Ratio de dette technique | ${dette} % | ≤ ${SEUIL_DETTE} % | $(verdict $det_ok) |
+| Vulnérabilités | ${vulnerabilites} | ≤ ${SEUIL_VULNERABILITES} | $(verdict $vul_ok) |
+| Hotspots de sécurité revus | ${hotspots_revus} % | ≥ ${SEUIL_HOTSPOTS_REVUS} % | $(verdict $hot_ok) |"
 echo "$resume"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   { echo "### Contrat de qualité (SonarQube)"; echo; echo "$resume"; } >> "$GITHUB_STEP_SUMMARY"
 fi
 
 if [ "$scan_rc" -ne 0 ] || [ "$dup_ok" = ko ] || [ "$cov_ok" = ko ] || [ "$cpx_ok" = ko ] \
-  || [ "$bug_ok" = ko ] || [ "$det_ok" = ko ]; then
+  || [ "$bug_ok" = ko ] || [ "$det_ok" = ko ] \
+  || [ "$vul_ok" = ko ] || [ "$hot_ok" = ko ]; then
   echo "Contrat de qualité non respecté."
   exit 1
 fi

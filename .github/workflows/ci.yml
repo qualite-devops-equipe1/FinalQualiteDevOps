@@ -69,6 +69,7 @@ jobs:
       - name: Installer les dépendances (lockfile strict)
         run: npm ci
 
+      # Bloquant : le seuil de couverture est dans jest.config.js (coverageThreshold).
       - name: Tests unitaires et d'intégration avec couverture
         run: npm test -- --coverage
 
@@ -96,17 +97,15 @@ jobs:
     env:
       # Contrat de qualité (docs/contrat-qualite.md, section 3, niveau 1) : duplication <= 3 %,
       # couverture des services >= 60 %, aucune fonction de complexité cognitive > 15,
-      # 0 bug, ratio de dette technique <= 5 %.
-      # Seul le seuil de duplication est provisoire : il est réglé sur la valeur mesurée en v0
-      # (16,9 %), ce qui interdit déjà toute dégradation. Il repasse à 3 dans la PR
-      # « ci: ramene le seuil de duplication a 3 % », ouverte dès que les PR
-      # refactor/maali/swagger et refactor/maali/controleurs (factorisation de Swagger
-      # et des contrôleurs) sont fusionnées.
-      SEUIL_DUPLICATION: "17"
+      # 0 bug, ratio de dette technique <= 5 % (note de maintenabilité A).
+      # Le guide de la phase Control ajoute : 0 vulnérabilité et 100 % des hotspots revus.
+      SEUIL_DUPLICATION: "3"
       SEUIL_COUVERTURE: "60"
       SEUIL_COMPLEXITE: "0"
       SEUIL_BUGS: "0"
       SEUIL_DETTE: "5"
+      SEUIL_VULNERABILITES: "0"
+      SEUIL_HOTSPOTS_REVUS: "100"
     steps:
       - uses: actions/checkout@v4
 

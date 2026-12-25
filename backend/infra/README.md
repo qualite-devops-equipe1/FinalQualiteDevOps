@@ -49,6 +49,7 @@ Details : `backend/infra/measure/README.md`.
 
 ## Limites
 
-- La configuration initiale de SonarQube (projet, profil, jeton) reste manuelle.
+- Sur un poste local, la configuration initiale de SonarQube (projet, profil, jeton) reste manuelle.
+  Dans la CI, `backend/scripts/qualite-sonar.sh` la fait automatiquement.
 - MongoDB n'est pas expose hors de Docker et l'image ne permet pas de lancer le seed.
 - Le serveur de staging lui-meme n'est pas decrit en code.
