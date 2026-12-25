@@ -1,200 +1,106 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
+
+// Séries d'erreurs reprises par plusieurs opérations de ce module
+const erreurs_401_403_404 = {
+  "401": response("Non authentifié"),
+  "403": response("Accès refusé"),
+  "404": response("Tâche non trouvée"),
+}
 
 export const tasksSwagger: SwaggerModule = {
   paths: {
     "/api/tasks": {
-      post: {
+      post: securedOperation({
         tags: ["Tasks"],
         summary: "Créer une tâche",
         description:
           "Permet à l'étudiant de créer une tâche dans une user story.",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/CreateTaskInput" },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("CreateTaskInput")),
         responses: {
-          "201": {
-            description: "Tâche créée avec succès",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TaskResponse" },
-              },
-            },
-          },
-          "400": {
-            description: "Requête invalide (erreurs Zod ou règles métier)",
-          },
-          "401": { description: "Non authentifié" },
-          "403": {
-            description: "Seul l'étudiant du projet peut créer une tâche",
-          },
-          "404": { description: "User story non trouvée" },
+          "201": jsonResponse("Tâche créée avec succès", ref("TaskResponse")),
+          "400": response("Requête invalide (erreurs Zod ou règles métier)"),
+          "401": response("Non authentifié"),
+          "403": response("Seul l'étudiant du projet peut créer une tâche"),
+          "404": response("User story non trouvée"),
         },
-      },
+      }),
     },
 
     "/api/tasks/userStory/{userStoryId}": {
-      get: {
+      get: securedOperation({
         tags: ["Tasks"],
         summary: "Récupérer les tâches d'une user story",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "userStoryId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
+        parameters: [pathParam("userStoryId")],
         responses: {
-          "200": {
-            description: "Liste des tâches",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TasksListResponse" },
-              },
-            },
-          },
-          "401": { description: "Non authentifié" },
-          "404": { description: "User story non trouvée" },
+          "200": jsonResponse("Liste des tâches", ref("TasksListResponse")),
+          "401": response("Non authentifié"),
+          "404": response("User story non trouvée"),
         },
-      },
+      }),
     },
 
     "/api/tasks/{id}": {
-      get: {
+      get: securedOperation({
         tags: ["Tasks"],
         summary: "Obtenir une tâche par ID",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
+        parameters: [pathParam("id")],
         responses: {
-          "200": {
-            description: "Tâche trouvée",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TaskResponse" },
-              },
-            },
-          },
-          "401": { description: "Non authentifié" },
-          "403": { description: "Accès refusé" },
-          "404": { description: "Tâche non trouvée" },
+          "200": jsonResponse("Tâche trouvée", ref("TaskResponse")),
+          ...erreurs_401_403_404,
         },
-      },
+      }),
 
-      put: {
+      put: securedOperation({
         tags: ["Tasks"],
         summary: "Modifier une tâche",
         description: "Permet de modifier tous les champs sauf le statut.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/UpdateTaskInput" },
-            },
-          },
-        },
+        parameters: [pathParam("id")],
+        requestBody: jsonBody(ref("UpdateTaskInput")),
         responses: {
-          "200": {
-            description: "Tâche mise à jour",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TaskResponse" },
-              },
-            },
-          },
-          "400": { description: "Requête invalide" },
-          "401": { description: "Non authentifié" },
-          "403": { description: "Accès refusé" },
-          "404": { description: "Tâche non trouvée" },
+          "200": jsonResponse("Tâche mise à jour", ref("TaskResponse")),
+          "400": response("Requête invalide"),
+          "401": response("Non authentifié"),
+          "403": response("Accès refusé"),
+          "404": response("Tâche non trouvée"),
         },
-      },
+      }),
 
-      delete: {
+      delete: securedOperation({
         tags: ["Tasks"],
         summary: "Supprimer une tâche",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
+        parameters: [pathParam("id")],
         responses: {
-          "200": {
-            description: "Tâche supprimée",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/SuccessResponse" },
-              },
-            },
-          },
-          "401": { description: "Non authentifié" },
-          "403": { description: "Accès refusé" },
-          "404": { description: "Tâche non trouvée" },
+          "200": jsonResponse("Tâche supprimée", ref("SuccessResponse")),
+          ...erreurs_401_403_404,
         },
-      },
+      }),
     },
 
     "/api/tasks/{id}/status": {
-      patch: {
+      patch: securedOperation({
         tags: ["Tasks"],
         summary: "Changer le statut d'une tâche",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: { $ref: "#/components/schemas/UpdateTaskStatusInput" },
-            },
-          },
-        },
+        parameters: [pathParam("id")],
+        requestBody: jsonBody(ref("UpdateTaskStatusInput")),
         responses: {
-          "200": {
-            description: "Statut mis à jour + historique enregistré",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TaskResponse" },
-              },
-            },
-          },
-          "400": { description: "Statut invalide ou déjà appliqué" },
-          "401": { description: "Non authentifié" },
-          "403": { description: "Accès refusé" },
-          "404": { description: "Tâche non trouvée" },
+          "200": jsonResponse(
+            "Statut mis à jour + historique enregistré",
+            ref("TaskResponse"),
+          ),
+          "400": response("Statut invalide ou déjà appliqué"),
+          "401": response("Non authentifié"),
+          "403": response("Accès refusé"),
+          "404": response("Tâche non trouvée"),
         },
-      },
+      }),
     },
   },
 
@@ -211,7 +117,7 @@ export const tasksSwagger: SwaggerModule = {
           enum: ["TODO", "INPROGRESS", "STANDBY", "DONE"],
         },
         reason: { type: "string" },
-        assignedId: { $ref: "#/components/schemas/User" },
+        assignedId: ref("User"),
         userStoryId: {
           type: "object",
           properties: {
@@ -261,7 +167,7 @@ export const tasksSwagger: SwaggerModule = {
     TaskResponse: {
       type: "object",
       properties: {
-        data: { $ref: "#/components/schemas/Task" },
+        data: ref("Task"),
       },
     },
 
@@ -270,7 +176,7 @@ export const tasksSwagger: SwaggerModule = {
       properties: {
         data: {
           type: "array",
-          items: { $ref: "#/components/schemas/Task" },
+          items: ref("Task"),
         },
       },
     },

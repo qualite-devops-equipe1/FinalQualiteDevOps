@@ -1,268 +1,132 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonBody,
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
+
+// Séries d'erreurs reprises par plusieurs opérations de ce module
+const erreurs_401_403_404 = {
+  "401": response("Unauthorized"),
+  "403": response("Access denied (not the owner of the project)"),
+  "404": response("Project not found"),
+}
 
 export const projectsSwagger: SwaggerModule = {
   paths: {
     "/api/projects": {
-      get: {
+      get: securedOperation({
         tags: ["Projects"],
         summary: "Get all projects",
         description: "Retrieve the list of projects based on the user's role",
-        security: [{ bearerAuth: [] }],
         responses: {
-          "200": {
-            description: "Projects retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectsListResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized (missing or invalid token)",
-          },
-          "403": {
-            description: "Access denied",
-          },
+          "200": jsonResponse(
+            "Projects retrieved successfully",
+            ref("ProjectsListResponse"),
+          ),
+          "401": response("Unauthorized (missing or invalid token)"),
+          "403": response("Access denied"),
         },
-      },
-      post: {
+      }),
+      post: securedOperation({
         tags: ["Projects"],
         summary: "Create a new project",
         description: "Allows a student to create their PFE project",
-        security: [{ bearerAuth: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                $ref: "#/components/schemas/CreateProjectInput",
-              },
-            },
-          },
-        },
+        requestBody: jsonBody(ref("CreateProjectInput")),
         responses: {
-          "201": {
-            description: "Project created successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectResponse",
-                },
-              },
-            },
-          },
-          "400": {
-            description: "Invalid request",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ErrorResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "403": {
-            description:
-              "Access denied (not a student or student already has a project)",
-          },
+          "201": jsonResponse(
+            "Project created successfully",
+            ref("ProjectResponse"),
+          ),
+          "400": jsonResponse("Invalid request", ref("ErrorResponse")),
+          "401": response("Unauthorized"),
+          "403": response(
+            "Access denied (not a student or student already has a project)",
+          ),
         },
-      },
+      }),
     },
 
     "/api/projects/my-project": {
-      get: {
+      get: securedOperation({
         tags: ["Projects"],
         summary: "Get my project",
         description: "Retrieve the project for the authenticated user",
-        security: [{ bearerAuth: [] }],
         responses: {
-          "200": {
-            description: "Project retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "404": {
-            description: "No project found for this user",
-          },
+          "200": jsonResponse(
+            "Project retrieved successfully",
+            ref("ProjectResponse"),
+          ),
+          "401": response("Unauthorized"),
+          "404": response("No project found for this user"),
         },
-      },
+      }),
     },
 
     "/api/projects/{id}": {
-      get: {
+      get: securedOperation({
         tags: ["Projects"],
         summary: "Get a project by ID",
         description: "Retrieve a specific project by its ID",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Project ID",
-          },
-        ],
+        parameters: [pathParam("id", "Project ID")],
         responses: {
-          "200": {
-            description: "Project found",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "403": {
-            description:
-              "Access denied (user does not have access to this project)",
-          },
-          "404": {
-            description: "Project not found",
-          },
+          "200": jsonResponse("Project found", ref("ProjectResponse")),
+          "401": response("Unauthorized"),
+          "403": response(
+            "Access denied (user does not have access to this project)",
+          ),
+          "404": response("Project not found"),
         },
-      },
-      put: {
+      }),
+      put: securedOperation({
         tags: ["Projects"],
         summary: "Update an existing project",
         description: "Allows the student owner to update their project",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Project ID",
-          },
-        ],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                $ref: "#/components/schemas/UpdateProjectInput",
-              },
-            },
-          },
-        },
+        parameters: [pathParam("id", "Project ID")],
+        requestBody: jsonBody(ref("UpdateProjectInput")),
         responses: {
-          "200": {
-            description: "Project updated successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectResponse",
-                },
-              },
-            },
-          },
-          "400": {
-            description: "Invalid request",
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "403": {
-            description: "Access denied (not the owner of the project)",
-          },
-          "404": {
-            description: "Project not found",
-          },
+          "200": jsonResponse(
+            "Project updated successfully",
+            ref("ProjectResponse"),
+          ),
+          "400": response("Invalid request"),
+          "401": response("Unauthorized"),
+          "403": response("Access denied (not the owner of the project)"),
+          "404": response("Project not found"),
         },
-      },
-      delete: {
+      }),
+      delete: securedOperation({
         tags: ["Projects"],
         summary: "Delete a project",
         description: "Allows the student owner to delete their project",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Project ID",
-          },
-        ],
+        parameters: [pathParam("id", "Project ID")],
         responses: {
-          "200": {
-            description: "Project deleted successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/SuccessResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "403": {
-            description: "Access denied (not the owner of the project)",
-          },
-          "404": {
-            description: "Project not found",
-          },
+          "200": jsonResponse(
+            "Project deleted successfully",
+            ref("SuccessResponse"),
+          ),
+          ...erreurs_401_403_404,
         },
-      },
+      }),
     },
 
     "/api/projects/{id}/archive": {
-      patch: {
+      patch: securedOperation({
         tags: ["Projects"],
         summary: "Archive a project",
         description: "Allows the student owner to archive their project",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Project ID",
-          },
-        ],
+        parameters: [pathParam("id", "Project ID")],
         responses: {
-          "200": {
-            description: "Project archived successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectResponse",
-                },
-              },
-            },
-          },
-          "401": {
-            description: "Unauthorized",
-          },
-          "403": {
-            description: "Access denied (not the owner of the project)",
-          },
-          "404": {
-            description: "Project not found",
-          },
+          "200": jsonResponse(
+            "Project archived successfully",
+            ref("ProjectResponse"),
+          ),
+          ...erreurs_401_403_404,
         },
-      },
+      }),
     },
   },
 
@@ -282,9 +146,9 @@ export const projectsSwagger: SwaggerModule = {
           enum: ["ACTIVE", "ARCHIVED", "COMPLETED"],
           example: "ACTIVE",
         },
-        academicSupervisor: { $ref: "#/components/schemas/User" },
-        companySupervisor: { $ref: "#/components/schemas/User" },
-        student: { $ref: "#/components/schemas/User" },
+        academicSupervisor: ref("User"),
+        companySupervisor: ref("User"),
+        student: ref("User"),
         startDate: {
           type: "string",
           format: "date-time",
@@ -388,7 +252,7 @@ export const projectsSwagger: SwaggerModule = {
     ProjectResponse: {
       type: "object",
       properties: {
-        data: { $ref: "#/components/schemas/Project" },
+        data: ref("Project"),
       },
     },
 
@@ -397,7 +261,7 @@ export const projectsSwagger: SwaggerModule = {
       properties: {
         data: {
           type: "array",
-          items: { $ref: "#/components/schemas/Project" },
+          items: ref("Project"),
         },
       },
     },

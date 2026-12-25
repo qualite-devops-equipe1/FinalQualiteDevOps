@@ -1,4 +1,11 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
 
 export const taskHistorySwagger: SwaggerModule = {
   tags: [
@@ -10,68 +17,36 @@ export const taskHistorySwagger: SwaggerModule = {
 
   paths: {
     "/api/task-history/task/{taskId}": {
-      get: {
+      get: securedOperation({
         tags: ["TaskHistory"],
         summary: "Récupérer l'historique d'une tâche",
         description:
           "Retourne tout l'historique des changements de statut associés à une tâche.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "taskId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "ID de la tâche",
-          },
-        ],
+        parameters: [pathParam("taskId", "ID de la tâche")],
         responses: {
-          "200": {
-            description: "Historique récupéré avec succès",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "array",
-                  items: { $ref: "#/components/schemas/TaskHistory" },
-                },
-              },
-            },
-          },
-          "401": { description: "Non autorisé" },
-          "403": { description: "Accès refusé" },
-          "404": { description: "Tâche non trouvée" },
+          "200": jsonResponse("Historique récupéré avec succès", {
+            type: "array",
+            items: ref("TaskHistory"),
+          }),
+          "401": response("Non autorisé"),
+          "403": response("Accès refusé"),
+          "404": response("Tâche non trouvée"),
         },
-      },
+      }),
     },
 
     "/api/task-history/{historyId}": {
-      get: {
+      get: securedOperation({
         tags: ["TaskHistory"],
         summary: "Récupérer un enregistrement historique",
         description: "Retourne un seul historique de changement de statut.",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "historyId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "ID de l'historique",
-          },
-        ],
+        parameters: [pathParam("historyId", "ID de l'historique")],
         responses: {
-          "200": {
-            description: "Historique trouvé",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/TaskHistory" },
-              },
-            },
-          },
-          "401": { description: "Non autorisé" },
-          "404": { description: "Historique non trouvé" },
+          "200": jsonResponse("Historique trouvé", ref("TaskHistory")),
+          "401": response("Non autorisé"),
+          "404": response("Historique non trouvé"),
         },
-      },
+      }),
     },
   },
 

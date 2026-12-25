@@ -1,188 +1,134 @@
 import { SwaggerModule } from "../swagger.types"
+import {
+  jsonResponse,
+  pathParam,
+  ref,
+  response,
+  securedOperation,
+} from "../helpers"
+
+// Séries d'erreurs reprises par plusieurs opérations de ce module
+const erreurs_401_500 = {
+  "401": response("Unauthorized"),
+  "500": response("Internal server error"),
+}
 
 export const dashboardSwagger: SwaggerModule = {
   paths: {
     "/api/dashboard/timeline": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get user timeline",
-        description: "Retrieve chronological timeline of events across all user's projects",
-        security: [{ bearerAuth: [] }],
+        description:
+          "Retrieve chronological timeline of events across all user's projects",
         responses: {
-          "200": {
-            description: "Timeline retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/TimelineResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Timeline retrieved successfully",
+            ref("TimelineResponse"),
+          ),
+          ...erreurs_401_500,
         },
-      },
+      }),
     },
 
     "/api/dashboard/overview": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get dashboard overview",
-        description: "Retrieve comprehensive overview of user's projects with statistics",
-        security: [{ bearerAuth: [] }],
+        description:
+          "Retrieve comprehensive overview of user's projects with statistics",
         responses: {
-          "200": {
-            description: "Overview retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/DashboardOverviewResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Overview retrieved successfully",
+            ref("DashboardOverviewResponse"),
+          ),
+          ...erreurs_401_500,
         },
-      },
+      }),
     },
 
     "/api/dashboard/project/{projectId}": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get project statistics",
         description: "Retrieve detailed statistics for a specific project",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "projectId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Project ID",
-          },
-        ],
+        parameters: [pathParam("projectId", "Project ID")],
         responses: {
-          "200": {
-            description: "Project statistics retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectStatsResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "403": { description: "Forbidden" },
-          "404": { description: "Project not found" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Project statistics retrieved successfully",
+            ref("ProjectStatsResponse"),
+          ),
+          "401": response("Unauthorized"),
+          "403": response("Forbidden"),
+          "404": response("Project not found"),
+          "500": response("Internal server error"),
         },
-      },
+      }),
     },
 
     "/api/dashboard/sprints/stats": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get sprints statistics",
-        description: "Retrieve statistics for all sprints across user's projects",
-        security: [{ bearerAuth: [] }],
+        description:
+          "Retrieve statistics for all sprints across user's projects",
         responses: {
-          "200": {
-            description: "Sprints statistics retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/SprintsStatsResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Sprints statistics retrieved successfully",
+            ref("SprintsStatsResponse"),
+          ),
+          ...erreurs_401_500,
         },
-      },
+      }),
     },
 
     "/api/dashboard/sprint/{sprintId}": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get sprint details",
         description: "Retrieve detailed information for a specific sprint",
-        security: [{ bearerAuth: [] }],
-        parameters: [
-          {
-            name: "sprintId",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            description: "Sprint ID",
-          },
-        ],
+        parameters: [pathParam("sprintId", "Sprint ID")],
         responses: {
-          "200": {
-            description: "Sprint details retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/SprintDetailsResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "403": { description: "Forbidden" },
-          "404": { description: "Sprint not found" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Sprint details retrieved successfully",
+            ref("SprintDetailsResponse"),
+          ),
+          "401": response("Unauthorized"),
+          "403": response("Forbidden"),
+          "404": response("Sprint not found"),
+          "500": response("Internal server error"),
         },
-      },
+      }),
     },
 
     "/api/dashboard/summary": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get projects summary",
         description: "Retrieve summary statistics of user's projects",
-        security: [{ bearerAuth: [] }],
         responses: {
-          "200": {
-            description: "Projects summary retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ProjectsSummaryResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Projects summary retrieved successfully",
+            ref("ProjectsSummaryResponse"),
+          ),
+          ...erreurs_401_500,
         },
-      },
+      }),
     },
 
     "/api/dashboard/active-projects": {
-      get: {
+      get: securedOperation({
         tags: ["Dashboard"],
         summary: "Get active projects",
         description: "Retrieve list of projects with active sprints",
-        security: [{ bearerAuth: [] }],
         responses: {
-          "200": {
-            description: "Active projects retrieved successfully",
-            content: {
-              "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/ActiveProjectsResponse",
-                },
-              },
-            },
-          },
-          "401": { description: "Unauthorized" },
-          "500": { description: "Internal server error" },
+          "200": jsonResponse(
+            "Active projects retrieved successfully",
+            ref("ActiveProjectsResponse"),
+          ),
+          ...erreurs_401_500,
         },
-      },
+      }),
     },
   },
 
@@ -239,12 +185,12 @@ export const dashboardSwagger: SwaggerModule = {
         title: { type: "string" },
         description: { type: "string" },
         state: { type: "string" },
-        student: { $ref: "#/components/schemas/ProjectMember" },
-        companySupervisor: { $ref: "#/components/schemas/ProjectMember" },
-        academicSupervisor: { $ref: "#/components/schemas/ProjectMember" },
+        student: ref("ProjectMember"),
+        companySupervisor: ref("ProjectMember"),
+        academicSupervisor: ref("ProjectMember"),
         createdAt: { type: "string", format: "date-time" },
         updatedAt: { type: "string", format: "date-time" },
-        stats: { $ref: "#/components/schemas/ProjectStats" },
+        stats: ref("ProjectStats"),
         activeSprints: { type: "number" },
       },
     },
@@ -257,11 +203,11 @@ export const dashboardSwagger: SwaggerModule = {
           properties: {
             timeline: {
               type: "array",
-              items: { $ref: "#/components/schemas/TimelineEvent" },
+              items: ref("TimelineEvent"),
             },
             projects: {
               type: "array",
-              items: { $ref: "#/components/schemas/BasicProjectInfo" },
+              items: ref("BasicProjectInfo"),
             },
           },
         },
@@ -276,7 +222,7 @@ export const dashboardSwagger: SwaggerModule = {
           properties: {
             projects: {
               type: "array",
-              items: { $ref: "#/components/schemas/ProjectWithStats" },
+              items: ref("ProjectWithStats"),
             },
             overallStats: {
               type: "object",
@@ -372,7 +318,7 @@ export const dashboardSwagger: SwaggerModule = {
         data: {
           type: "object",
           properties: {
-            project: { $ref: "#/components/schemas/ProjectWithStats" },
+            project: ref("ProjectWithStats"),
             stats: {
               type: "object",
               properties: {
@@ -381,20 +327,20 @@ export const dashboardSwagger: SwaggerModule = {
                 totalTasks: { type: "number" },
                 tasksByStatus: {
                   type: "array",
-                  items: { $ref: "#/components/schemas/TaskByStatus" },
+                  items: ref("TaskByStatus"),
                 },
-                validationsSummary: { $ref: "#/components/schemas/ValidationSummary" },
+                validationsSummary: ref("ValidationSummary"),
                 totalMeetings: { type: "number" },
                 totalReportVersions: { type: "number" },
               },
             },
             sprints: {
               type: "array",
-              items: { $ref: "#/components/schemas/SprintStats" },
+              items: ref("SprintStats"),
             },
             userStories: {
               type: "array",
-              items: { $ref: "#/components/schemas/UserStoryStats" },
+              items: ref("UserStoryStats"),
             },
             recentMeetings: {
               type: "array",
@@ -421,11 +367,11 @@ export const dashboardSwagger: SwaggerModule = {
           properties: {
             sprintsStats: {
               type: "array",
-              items: { $ref: "#/components/schemas/SprintStats" },
+              items: ref("SprintStats"),
             },
             projects: {
               type: "array",
-              items: { $ref: "#/components/schemas/BasicProjectInfo" },
+              items: ref("BasicProjectInfo"),
             },
           },
         },
@@ -459,14 +405,14 @@ export const dashboardSwagger: SwaggerModule = {
         data: {
           type: "object",
           properties: {
-            sprint: { $ref: "#/components/schemas/SprintDetails" },
+            sprint: ref("SprintDetails"),
             userStories: {
               type: "array",
-              items: { $ref: "#/components/schemas/UserStoryStats" },
+              items: ref("UserStoryStats"),
             },
             tasksByStatus: {
               type: "array",
-              items: { $ref: "#/components/schemas/TaskStatusCount" },
+              items: ref("TaskStatusCount"),
             },
           },
         },
@@ -498,9 +444,9 @@ export const dashboardSwagger: SwaggerModule = {
         title: { type: "string" },
         description: { type: "string" },
         state: { type: "string" },
-        student: { $ref: "#/components/schemas/ProjectMember" },
-        companySupervisor: { $ref: "#/components/schemas/ProjectMember" },
-        academicSupervisor: { $ref: "#/components/schemas/ProjectMember" },
+        student: ref("ProjectMember"),
+        companySupervisor: ref("ProjectMember"),
+        academicSupervisor: ref("ProjectMember"),
         createdAt: { type: "string", format: "date-time" },
         updatedAt: { type: "string", format: "date-time" },
         activeSprints: { type: "number" },
@@ -517,7 +463,7 @@ export const dashboardSwagger: SwaggerModule = {
           properties: {
             activeProjects: {
               type: "array",
-              items: { $ref: "#/components/schemas/ActiveProject" },
+              items: ref("ActiveProject"),
             },
             totalActiveProjects: { type: "number" },
           },
