@@ -88,3 +88,41 @@ jobs:
           name: coverage
           path: backend/coverage
           if-no-files-found: error
+
+  qualite:
+    name: Qualité (SonarQube)
+    needs: tests
+    runs-on: ubuntu-latest
+    env:
+      # Contrat de qualité (docs/contrat-qualite.md, section 3, niveau 1) : duplication <= 3 %,
+      # couverture des services >= 60 %, aucune fonction de complexité cognitive > 15,
+      # 0 bug, ratio de dette technique <= 5 %.
+      # Seul le seuil de duplication est provisoire : il est réglé sur la valeur mesurée en v0
+      # (16,9 %), ce qui interdit déjà toute dégradation. Il repasse à 3 dans la PR
+      # « ci: ramene le seuil de duplication a 3 % », ouverte dès que les PR
+      # refactor/maali/swagger et refactor/maali/controleurs (factorisation de Swagger
+      # et des contrôleurs) sont fusionnées.
+      SEUIL_DUPLICATION: "17"
+      SEUIL_COUVERTURE: "60"
+      SEUIL_COMPLEXITE: "0"
+      SEUIL_BUGS: "0"
+      SEUIL_DETTE: "5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer le rapport de couverture du job Tests
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: backend/coverage
+
+      - name: Analyse SonarQube et contrôle du contrat de qualité
+        run: bash scripts/qualite-sonar.sh
+
+      - name: Publier les mesures SonarQube
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-mesures
+          path: backend/sonar-export
+          if-no-files-found: warn
