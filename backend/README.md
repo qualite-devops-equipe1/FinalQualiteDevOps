@@ -11,11 +11,11 @@ Please read the [CONTRIBUTING.md](CONTRIBUTING.md) file before starting to work 
 
 1.  Clone the repository:
     ```bash
-    git clone https://github.com/2ING-PROJECT/backend.git
+    git clone git clone https://github.com/qualite-devops-equipe1/FinalQualiteDevOps.git
     ```
 2.  Go to the project directory:
     ```bash
-    cd backend
+    cd FinalQualiteDevOps/backend
     ```
 3.  Install the dependencies:
     ```bash
