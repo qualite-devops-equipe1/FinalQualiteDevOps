@@ -48,6 +48,11 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali | Factorisation des descriptions Swagger (fonctions communes, script de transformation du code) et de la vérification du propriétaire dans deux contrôleurs | Gardé ; documentation Swagger générée comparée avant et après, protégée par un test d'empreinte ; tests de caractérisation des contrôleurs inchangés |
 | Maali | Job SonarQube dans la CI (script, Quality Gate du contrat, image figée identique à la mesure v0) | Gardé après la relecture d'Ikram : conditions bugs et dette technique ajoutées au gate, nettoyage du serveur jetable, seuil de duplication provisoire tracé |
 | Maali | Choix de méthode proposés : ordre des refactorings, SonarQube dans le workflow avec l'image de v0 plutôt que SonarCloud, Swagger factorisé plutôt qu'exclu | Gardé ; justification : conserver les mêmes outils et paramètres entre v0 et v1 pour que l'avant/après soit comparable |
+## Control
+
+| Membre | Usage | Gardé / modifié / rejeté, et pourquoi |
+| ------ | ----- | ------------------------------------- |
+
 
 ## Erreur de l'IA rattrapée par l'outillage
 
