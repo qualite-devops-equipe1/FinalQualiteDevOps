@@ -1,0 +1,6 @@
+metrique,valeur_v1,cible_v1,atteint_v1,note
+reussite_complete,À COMPLÉTER,>= 80 %,À COMPLÉTER,"À COMPLÉTER après collecte (même méthode que v0 : nb ""oui, complètement"" / nb réponses)."
+seq_moyen,À COMPLÉTER,>= 5.5/7,À COMPLÉTER,"À COMPLÉTER (moyenne des 5 notes de facilité, échelle 1-7)."
+sus_moyen,À COMPLÉTER,>= 68/100,À COMPLÉTER,"À COMPLÉTER (méthode SUS standard : items impairs = réponse-1, pairs = 5-réponse ; somme x2,5 ; moyenne)."
+temps_median_minutes,À COMPLÉTER,Indicatif,À COMPLÉTER,"À COMPLÉTER (médiane des durées en minutes)."
+nombre_reponses,À COMPLÉTER,>= 5,À COMPLÉTER,"Aucune réponse inventée ; collecte à réaliser par Fourat sur staging."
