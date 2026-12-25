@@ -41,12 +41,24 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | ------ | ----- | ------------------------------------- |
 | Fourat | Proposition du Dockerfile multi-stage, de Compose, des workflows GHCR/staging, de l'externalisation des URLs et des exemples Swagger | Conservés puis adaptés au build TypeScript, aux dépendances natives de `bcrypt`, au stockage `uploads`, à l'exécution non-root et aux secrets de déploiement ; build Docker et configuration Compose vérifiés |
 | Jihen | Proposition de tests d'intégration Supertest (/health, route protégée, parcours inscription → connexion → création de projet) et d'un contrôle du seed dans le pipeline | Modifié et validé par moi : j'ai lancé les tests, constaté l'échec du pipeline sur la compatibilité Mongoose 9 / Jest, puis corrigé le test avec `runtimeAdapters: { os }` |
+| Maali | Squelette du workflow CI (jobs Build et Tests, artefact de couverture) | Gardé après deux corrections : l'IA avait écrit un `run` YAML invalide puis oublié `actions/checkout` dans le job Tests ; GitHub Actions les a refusés, j'ai corrigé (voir le tableau des erreurs) |
+| Maali | Liste des cas à tester et rédaction des tests unitaires de `meeting.service`, `task.service`, des contrôleurs sprint et projet, des cinq services restants et de `dashboard.service` | Gardé ; chaque cas relu, tests exécutés par moi, couverture lue dans Jest (28,8 % puis 67,5 % pour les services) |
+| Maali | Découpage de `scheduleMeeting`, `updateSprint` et `updateProject`, précédé de tests de caractérisation | Gardé ; tests verts avant et après le refactoring ; Lizard : `updateSprint` 26 → 9, `updateProject` 16 → 5 |
+| Maali | Factorisation des requêtes d'autorisation par projet (`projectAccess.ts`) et des requêtes d'agrégation du tableau de bord | Gardé ; tests de caractérisation et snapshots écrits sur l'ancien code avant de factoriser ; la relecture d'Ikram a montré que les snapshots ne distinguaient pas un `ObjectId` d'une chaîne, j'ai ajouté des assertions explicites |
+| Maali | Factorisation des descriptions Swagger (fonctions communes, script de transformation du code) et de la vérification du propriétaire dans deux contrôleurs | Gardé ; documentation Swagger générée comparée avant et après, protégée par un test d'empreinte ; tests de caractérisation des contrôleurs inchangés |
+| Maali | Job SonarQube dans la CI (script, Quality Gate du contrat, image figée identique à la mesure v0) | Gardé après la relecture d'Ikram : conditions bugs et dette technique ajoutées au gate, nettoyage du serveur jetable, seuil de duplication provisoire tracé |
+| Maali | Choix de méthode proposés : ordre des refactorings, SonarQube dans le workflow avec l'image de v0 plutôt que SonarCloud, Swagger factorisé plutôt qu'exclu | Gardé ; justification : conserver les mêmes outils et paramètres entre v0 et v1 pour que l'avant/après soit comparable |
 
 ## Erreur de l'IA rattrapée par l'outillage
 
 | Membre | Ce que l'IA a proposé                                       | Ce qui l'a détecté                                                                         | Correction                                                 |
 | ------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | Maali  | Seuil de complexité cognitive annoncé respecté (0 fonction) | Lizard signalait 2 fonctions complexes ; la règle S3776 était absente du profil par défaut | Profil Sonar way comprehensive, nouveau scan : 3 fonctions |
+| Maali  | Workflow CI avec `echo "...: ..."` non guillemeté dans un `run` | GitHub Actions : « workflow file invalid », aucun check lancé | Commande entière entre guillemets simples |
+| Maali  | Job Tests sans `actions/checkout` | Échec du job Tests dans la CI | Étape `actions/checkout` ajoutée |
+| Maali  | Configuration Jest ne mesurant que `tests/` : couverture annoncée 40 % | Le tableau de couverture ne listait que 1 service sur 9 ; avec `src` ajouté, la vraie valeur était 6,2 % | `roots` étendu à `src` |
+| Maali  | Script SonarQube avec `curl -u admin:admin` | Gitleaks (règle `curl-auth-user`) a fait échouer la PR | Identifiants initiaux publics mis dans des variables commentées, commit réécrit |
+| Maali  | Snapshots du dashboard jugés suffisants | Relecture d'Ikram : retirer les `new Types.ObjectId` du service laissait les 19 tests verts | Assertions `toContainEqual` sur les `ObjectId` ; le même retrait fait désormais échouer le test |
 
 ## Bilan (à remplir en fin de projet)
 
