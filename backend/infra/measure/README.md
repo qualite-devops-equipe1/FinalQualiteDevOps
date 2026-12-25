@@ -47,6 +47,14 @@ Résultats v0 : `backend/docs/mesures/v0/sonarqube/`.
 Sur un poste local, la configuration initiale de SonarQube (projet, profil, token) reste manuelle ; dans la CI,
 `backend/scripts/qualite-sonar.sh` la fait automatiquement. Tout le reste est rejoué à l'identique par `docker compose run --rm analyse`.
 
+## Métriques objet (LCOM4, DIT, NOC, WMC)
+
+Lizard ne les calcule pas en TypeScript. Depuis `backend/`, après `npm ci` :
+
+    node infra/measure/metriques-objet.js src docs/mesures/v1/maintenabilite/objet/metriques-objet-v1.csv
+
+Les définitions sont en tête du script.
+
 ## Contrôle automatique dans la CI
 
 Le job « Qualité (SonarQube) » de `.github/workflows/ci.yml` rejoue la mesure à chaque pull request :

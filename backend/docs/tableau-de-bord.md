@@ -4,11 +4,11 @@ Référence : v0 = tag `v0-baseline` (commit `3e8fb94`) ; v1 = tag `v1-final`. M
 
 | Caractéristique         | Métrique                                    | v0                           | v1  | Cible      | Atteinte | Explication | Responsable |
 | ----------------------- | ------------------------------------------- | ---------------------------- | --- | ---------- | -------- | ----------- | ----------- |
-| Maintenabilité          | Lignes dupliquées                           | 16,9 %                       |     | ≤ 3 %      |          |             | Maali       |
-| Maintenabilité          | Ratio de dette technique                    | 0,2 %                        |     | ≤ 5 %      |          |             | Maali       |
-| Maintenabilité          | Fonctions de complexité cognitive > 15      | 3                            |     | 0          |          |             | Maali       |
-| Maintenabilité          | Couverture de lignes des services           | 0 %                          |     | ≥ 60 %     |          |             | Maali       |
-| Maintenabilité          | Tests unitaires / d'intégration             | 0 / 0                        |     | ≥ 5 / ≥ 2  |          |             | Maali       |
+| Maintenabilité          | Lignes dupliquées                           | 16,9 %                       | 2,7 % | ≤ 3 %      | Oui | Swagger, services et contrôleurs factorisés | Maali       |
+| Maintenabilité          | Ratio de dette technique                    | 0,2 %                        | 0,2 % | ≤ 5 %      | Oui | Dette de 620 à 569 min ; ratio stable car le code est aussi plus court | Maali       |
+| Maintenabilité          | Fonctions de complexité cognitive > 15      | 3                            | 0 | 0          | Oui | Trois fonctions découpées, protégées par des tests écrits avant | Maali       |
+| Maintenabilité          | Couverture de lignes des services           | 0 %                          | 62,0 % | ≥ 60 %     | Oui | Marge faible : `htmlReport.service.ts` reste presque sans test | Maali       |
+| Maintenabilité          | Tests unitaires / d'intégration             | 0 / 0                        | 162 / 4 | ≥ 5 / ≥ 2  | Oui | Lancés à chaque PR | Maali       |
 | Fiabilité               | Bugs SonarQube                              | 1                            |     | 0          |          |             | Jihen       |
 | Fiabilité               | Seed rejouable deux fois                    | Non (E11000)                 |     | Oui        |          |             | Jihen       |
 | Fiabilité               | Smoke test `/health`                        | endpoint absent              |     | 100 %      |          |             | Jihen       |
