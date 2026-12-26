@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   deploy:
@@ -25,8 +26,8 @@ jobs:
       STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
       STAGING_SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
       STAGING_ENV: ${{ secrets.STAGING_ENV }}
-      GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+      GHCR_USERNAME: ${{ secrets.GHCR_USERNAME || github.actor }}
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -50,8 +51,6 @@ jobs:
           check_secret STAGING_KNOWN_HOSTS
           check_secret STAGING_SSH_PRIVATE_KEY
           check_secret STAGING_ENV
-          check_secret GHCR_USERNAME
-          check_secret GHCR_TOKEN
 
           if [ "$missing" -ne 0 ]; then
             echo "Configurez les secrets de dépôt manquants dans Settings > Secrets and variables > Actions, puis relancez ce workflow." >&2
