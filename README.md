@@ -120,6 +120,20 @@ Seuils : [contrat de qualité](backend/docs/contrat-qualite.md).
 - [Tableau de bord avant / après](backend/docs/tableau-de-bord.md)
 - [Déclaration d'usage de l'IA](backend/docs/IA.md)
 
+## Sources des configurations reprises
+
+Les configurations de conteneurisation, de pipeline et de déploiement s'appuient sur la documentation officielle suivante (les seuils et références de qualité sont, eux, cités dans [contrat-qualite.md](backend/docs/contrat-qualite.md)) :
+
+| Élément repris | Fichier | Source officielle |
+| --- | --- | --- |
+| Build Docker multi-stage (`node:22-bookworm-slim`, `npm ci`, `npm prune --omit=dev`, exécution non-root) | [`backend/Dockerfile`](backend/Dockerfile) | [Docker — Multi-stage builds](https://docs.docker.com/build/building/multi-stage/) ; [Image officielle Node.js](https://hub.docker.com/_/node) |
+| Services `api` + `mongo:8.0`, volumes persistants, `healthcheck`, variables `${...}` obligatoires | [`backend/compose.yaml`](backend/compose.yaml) | [Docker Compose — Compose file reference](https://docs.docker.com/compose/compose-file/) ; [Image officielle MongoDB](https://hub.docker.com/_/mongo) |
+| `docker compose pull api` et `docker compose up -d --no-build --remove-orphans` | [`backend/scripts/deploy.sh`](backend/scripts/deploy.sh) | [`docker compose up`](https://docs.docker.com/reference/cli/docker/compose/up/) ; [`docker compose pull`](https://docs.docker.com/reference/cli/docker/compose/pull/) |
+| Clé privée SSH, `StrictHostKeyChecking=yes` et fichier `known_hosts` | [`backend/scripts/deploy.sh`](backend/scripts/deploy.sh), [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | [`ssh_config(5)` — StrictHostKeyChecking](https://man.openbsd.org/ssh_config.5) ; [`ssh-keyscan(1)`](https://man.openbsd.org/ssh-keyscan.1) |
+| Syntaxe des workflows, versions d'actions sur Node 24 | [`.github/workflows/*.yml`](.github/workflows) | [GitHub Actions — Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) ; [Dépréciation de Node.js 20](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/) |
+| Authentification GHCR via `GITHUB_TOKEN` (`packages: read` / `packages: write`) | [`publish-image.yml`](.github/workflows/publish-image.yml), [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | [Authentification automatique `GITHUB_TOKEN`](https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication) ; [Working with the Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) |
+| Secrets de dépôt (`STAGING_*`) et variable `STAGING_ENABLED` | [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | [Using secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) |
+
 ## Ce qui protège la qualité
 
 - `main` et `develop` protégées : pull request relue et pipeline vert obligatoires.
