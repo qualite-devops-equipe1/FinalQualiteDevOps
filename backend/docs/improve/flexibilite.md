@@ -17,7 +17,29 @@ La phase Improve traite les défauts mesurés en v0 sans ajouter de fonctionnali
 
 Le déploiement staging nécessite un hôte SSH fourni par l'équipe et les secrets GitHub correspondants. La mesure v1 devra ensuite reprendre le questionnaire v0 sur ce staging, avec les mêmes questions et les seuils du contrat ; elle n'est pas exécutée par cette branche.
 
-Secrets requis pour le workflow de staging : `STAGING_HOST`, `STAGING_USER`,
-`STAGING_PATH`, `STAGING_SSH_KEY`, `STAGING_KNOWN_HOSTS`, `STAGING_ENV`,
-`GHCR_USERNAME` et `GHCR_TOKEN`. Le fichier `STAGING_ENV` contient les
-variables d'exécution de l'API ; aucun de ces secrets n'est versionné.
+Tant qu'aucun serveur staging n'est fourni, le job `deploy` de
+`deploy-staging.yml` est ignoré proprement : il ne peut s'exécuter que si la
+**Variable de dépôt** `STAGING_ENABLED` vaut exactement `true` (en plus du
+déclenchement `workflow_dispatch` ou du succès de `Publish Docker image`).
+Cette variable ne doit être activée qu'après la mise à disposition de l'hôte
+SSH et la configuration des secrets ci-dessous ; elle évite un échec de
+déploiement sans simuler un succès.
+
+Secrets de dépôt requis (Settings → Secrets and variables → Actions →
+Repository secrets) :
+
+| Secret | Rôle |
+| --- | --- |
+| `STAGING_HOST` | Hôte SSH du serveur staging |
+| `STAGING_USER` | Utilisateur SSH |
+| `STAGING_PATH` | Répertoire de déploiement sur l'hôte |
+| `STAGING_SSH_KEY` | Clé privée SSH (PEM) autorisée sur l'hôte |
+| `STAGING_KNOWN_HOSTS` | Ligne `known_hosts` de `STAGING_HOST` |
+| `STAGING_ENV` | Contenu complet du `.env` de l'API (dont `JWT_SECRET`, `CORS_ORIGIN`, `API_BASE_URL`, `SWAGGER_SERVER_URL` et les identifiants MongoDB) |
+| `GHCR_USERNAME` | Utilisateur de connexion à `ghcr.io` sur l'hôte |
+| `GHCR_TOKEN` | Token PAT avec portée `read:packages` |
+
+`Validate deployment configuration` liste tous les secrets manquants avant
+toute tentative SSH. Le script `scripts/deploy.sh` vérifie aussi les fichiers
+d'environnement et de clé, puis teste `/health` après le démarrage. Aucun de
+ces secrets ni aucune valeur de clé n'est versionné.
