@@ -75,7 +75,6 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 
 ## Bilan (à remplir en fin de projet)
 
-- Situations où l'IA nous a réellement aidés :
-
-- Situations où elle nous a fait perdre du temps :
-- Dispositif qui nous a permis de garder le contrôle de la qualité :
+- Situations où l'IA nous a réellement aidés : l'IA m'a guidé dans l'exécution des tâches (Fourat). Elle a structuré la marche à suivre — re-mesure de la flexibilité avec le même protocole qu'en v0, vérification de `docker compose up` sur un clone neuf, calcul des indicateurs DORA depuis l'historique Git et les runs GitHub, rédaction des gabarits et des sections du README et du tableau de bord — ce qui a permis d'avancer vite et de ne pas repartir de zéro.
+- Situations où elle nous a fait perdre du temps : elle m'a ralenti en augmentant et en sophistiquant les tâches simples. Sur des demandes courtes, elle proposait des scripts, des tableaux ou des vérifications plus complexes que nécessaire, avec des formulations longues ; j'ai dû couper, simplifier et recentrer chaque livrable sur ce que le cours demandait réellement avant de le valider.
+- Dispositif qui nous a permis de garder le contrôle de la qualité : relecture systématique de chaque sortie avant publication (comparaison aux protocoles v0, exécution réelle des commandes et contrôle des résultats : `grep`, `docker compose`, `/health`, logs des runs), refus de toute valeur inventée — les résultats du questionnaire v1 restent « À COMPLÉTER » jusqu'à la collecte de réponses réelles —, revue par d'autres membres de l'équipe et gates bloquants de la CI (SonarQube, Gitleaks, npm audit, Trivy).
