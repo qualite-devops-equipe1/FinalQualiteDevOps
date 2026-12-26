@@ -18,4 +18,6 @@ COPY analyse.sh resume.js /opt/analyse/
 # sed : retire les fins de ligne Windows (CRLF), sinon le script ne se lance pas
 RUN sed -i 's/\r$//' /opt/analyse/analyse.sh && chmod +x /opt/analyse/analyse.sh
 
+USER node
+
 ENTRYPOINT ["/opt/analyse/analyse.sh"]
