@@ -105,9 +105,12 @@ Seuils : [contrat de qualité](backend/docs/contrat-qualite.md).
 
 ## Déploiement
 
-- **Image Docker** : publiée sur GHCR (`ghcr.io/qualite-devops-equipe1/finalqualitedevops`) par le workflow `publish-image.yml` (push sur `main`, tags `sha-<commit>` et `latest`).
-- **Staging** : déploiement par SSH via `.github/workflows/deploy-staging.yml` + `backend/scripts/deploy.sh` (copie `compose.yaml`/`Dockerfile`/`.env`, `docker compose pull/up`, puis smoke test `/health`).
-- **Secrets requis (GitHub Actions, non versionnés)** : `STAGING_HOST`, `STAGING_USER`, `STAGING_PATH`, `STAGING_SSH_KEY`, `STAGING_KNOWN_HOSTS`, `STAGING_ENV`, `GHCR_USERNAME`, `GHCR_TOKEN`.
+- **Image Docker** : publiée sur GHCR (`ghcr.io/qualite-devops-equipe1/finalqualitedevops`, package privé) par le workflow `publish-image.yml` (push sur `main`, tags `sha-<commit>` et `latest`).
+- **Staging opérationnel** : VM Ubuntu 24.04 Azure for Students (`68.221.168.37`), Docker et Docker Compose installés. Le workflow `Deploy staging` (`.github/workflows/deploy-staging.yml`) se déclenche après un `Publish Docker image` réussi ou à la demande ; il est conditionné à la **Variable de dépôt** `STAGING_ENABLED=true` (évite un échec tant qu'aucun serveur n'est fourni, sans simuler un succès).
+- **Mécanisme** : `backend/scripts/deploy.sh` valide les variables requises, copie `compose.yaml` et `.env` par SSH/SCP avec `StrictHostKeyChecking=yes`, tire l'image avec `docker compose pull api`, démarre avec `docker compose up -d --no-build --remove-orphans`, puis exécute un smoke test `/health` (réponse 200 attendue ; vérifié vert sur le staging).
+- **Secrets de dépôt requis (GitHub Actions, non versionnés)** : `STAGING_HOST`, `STAGING_USER`, `STAGING_PATH`, `STAGING_SSH_KEY` (clé privée PEM), `STAGING_KNOWN_HOSTS`, `STAGING_ENV` (contenu complet du `.env` de l'API). Aucune valeur n'est commitée.
+- **Secrets GHCR optionnels** : `GHCR_USERNAME` et `GHCR_TOKEN` (PAT `read:packages`). S'ils ne sont pas définis, le workflow retombe sur `github.actor` et `GITHUB_TOKEN` avec `packages: read`, ce qui évite un PAT de longue durée.
+- **Accès externe** : le smoke test s'exécute à l'intérieur de la VM et passe sans ouverture de port ; pour appeler l'API depuis l'extérieur (`http://68.221.168.37:3000/health`), ouvrir le port TCP 3000 dans le NSG Azure (ou utiliser un tunnel SSH).
 - Détails de reconstruction : [backend/infra/README.md](backend/infra/README.md).
 
 ## Documentation
@@ -116,7 +119,12 @@ Seuils : [contrat de qualité](backend/docs/contrat-qualite.md).
 - [Plan d'action](backend/docs/analyse/plan-action.md)
 - [Tableau de bord avant / après](backend/docs/tableau-de-bord.md)
 - [Déclaration d'usage de l'IA](backend/docs/IA.md)
-- Rapport final : À COMPLÉTER (lien à ajouter par l'équipe)
+
+## Ce qui protège la qualité
+
+- `main` et `develop` protégées : pull request relue et pipeline vert obligatoires.
+- Quality Gate SonarQube bloquante : duplication <= 3 %, couverture des services >= 60 %, 0 fonction de complexité cognitive > 15, 0 bug, 0 vulnérabilité, hotspots revus à 100 %, dette <= 5 %.
+- Gitleaks : aucun secret. npm audit et Trivy : aucune vulnérabilité haute ou critique.
 
 ## Contribuer
 
