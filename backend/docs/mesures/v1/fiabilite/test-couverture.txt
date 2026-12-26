@@ -1,0 +1,52 @@
+
+> backend@1.0.0 test
+> jest --coverage
+
+PASS tests/unit/sprint.controller.test.ts (19.886 s)
+PASS tests/unit/meeting.service.test.ts (20.09 s)
+PASS tests/unit/report.service.test.ts
+PASS tests/unit/sprint.service.test.ts (10.955 s)
+PASS tests/unit/validation.service.test.ts (11.122 s)
+PASS tests/unit/userStory.service.test.ts (31.344 s)
+PASS tests/unit/task.service.test.ts (31.348 s)
+PASS tests/unit/pipelines.test.ts (31.399 s)
+PASS tests/unit/dashboard.service.test.ts (31.45 s)
+PASS tests/unit/project.controller.test.ts
+PASS tests/unit/taskHistory.service.test.ts
+PASS tests/unit/swagger.spec.test.ts
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (2) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+
+      at _log (node_modules/dotenv/lib/main.js:142:11)
+
+PASS tests/integration/api.test.ts (42.608 s)
+  ● Console
+
+    console.log
+      [dotenv@17.2.3] injecting env (2) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+
+      at _log (node_modules/dotenv/lib/main.js:142:11)
+
+------------------------|---------|----------|---------|---------|-------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------|---------|----------|---------|---------|-------------------
+All files               |   68.05 |    49.07 |    63.2 |   66.27 |                   
+ dashboard.service.ts   |     100 |      100 |     100 |     100 |                   
+ htmlReport.service.ts  |    6.87 |        0 |       0 |    7.02 | 41-627            
+ meeting.service.ts     |     100 |    97.22 |     100 |     100 | 51                
+ report.service.ts      |     100 |      100 |     100 |     100 |                   
+ sprint.service.ts      |     100 |      100 |     100 |     100 |                   
+ task.service.ts        |     100 |      100 |     100 |     100 |                   
+ taskHistory.service.ts |     100 |      100 |     100 |     100 |                   
+ user.service.ts        |       0 |      100 |     100 |       0 | 3                 
+ userStory.service.ts   |     100 |      100 |     100 |     100 |                   
+ validation.service.ts  |     100 |      100 |     100 |     100 |                   
+------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 13 passed, 13 total
+Tests:       166 passed, 166 total
+Snapshots:   10 passed, 10 total
+Time:        54.828 s
+Ran all test suites.

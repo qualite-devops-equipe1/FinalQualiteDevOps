@@ -1,0 +1,12 @@
+﻿
+> backend@1.0.0 seed:check
+> ts-node src/util/seed.ts && ts-node src/util/seed.ts
+
+[dotenv@17.2.3] injecting env (5) from .env -- tip: 🗂️ backup and recover secrets: https://dotenvx.com/ops
+Database seeded successfully
+Disconnected from MongoDB
+[dotenv@17.2.3] injecting env (5) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+Database seeded successfully
+Disconnected from MongoDB
+Code de sortie : 0
+users: 3, projects: 1
