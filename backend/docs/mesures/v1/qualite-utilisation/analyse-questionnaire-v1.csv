@@ -1,5 +1,5 @@
 metrique,valeur_v1,cible_v1,atteint_v1,note
-reussite_complete,40 %,>= 80 %,Non,"Valeurs v0 reconduites (2/5) : diagnostic unique, aucune modification de l'interface exposee ni du scenario S1-S5 entre v0 et v1, aucune nouvelle collecte ni simulation; mesure initiale en local npm"
+reussite_complete,40 %,>= 80 %,Non,"Valeurs v0 reconduites (2/5) : diagnostic unique, questionnaire non rejoue en v1, aucune nouvelle collecte ni simulation; mesure initiale en local npm"
 seq_moyen,"5,8/7",">= 5,5/7",Oui,"Reconduction v0 : moyenne des 5 notes de facilite (6, 7, 6, 5, 5), echelle 1-7; aucune nouvelle collecte"
 sus_moyen,75/100,>= 68/100,Oui,"Reconduction v0 : items impairs = reponse-1, pairs = 5-reponse, somme x2,5 puis moyenne sur 5 reponses; aucune nouvelle collecte"
 temps_median_minutes,12,Indicatif,—,"Reconduction v0 : mediane des durees renseignees en minutes; aucune nouvelle collecte"

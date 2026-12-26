@@ -22,9 +22,7 @@ Le contrôle ne repose pas sur une vérification manuelle de fin de projet : cha
 
 **Preuve que la chaîne est verte sur l'état final :** `CI` **51956866866** ✅ et `Sécurité` **51956866851** ✅ sur `develop` @ `a8b585b` ; `CI` **51948138957** ✅ et `Sécurité` **51948138880** ✅ sur `main` @ `3fc0c8f`.
 
-**Staging et accès externe :** `Deploy staging` **51948205862** ✅ a déployé `ghcr.io/qualite-devops-equipe1/finalqualitedevops:sha-3fc0c8f…` et vérifié « Smoke test réussi : /health répond 200. » à l'intérieur de la VM (`68.221.168.37`). La règle entrante TCP 3000 ayant été ouverte dans le NSG Azure (`rg-staging`, VM `staging-api`), le contrôle externe confirme `curl http://68.221.168.37:3000/health` → `{"status":"ok","database":"connected"}` **HTTP 200**. Le serveur de staging reste décrit comme une limite dans `backend/docs/infra/README.md` (VM non reprovisionnée automatiquement).
-
-**Écart de contrôle identifié :** `GET /branches/{develop,main}/protection` renvoie 404 « Branch not protected » alors que `README.md` annonce `main` et `develop` protégées. Action corrective : configurer dans GitHub une revue de PR obligatoire et les checks verts obligatoires (chantier 4.1 du `plan-action.md`, sous la responsabilité d'Ikram / accord admin). Tant que ce n'est pas fait, la protection Effective repose sur la discipline de PR et sur les gates CI.
+**Staging et accès externe :** `Deploy staging` **51948205862** ✅ a déployé `ghcr.io/qualite-devops-equipe1/finalqualitedevops:sha-3fc0c8f…` et vérifié « Smoke test réussi : /health répond 200. » à l'intérieur de la VM de staging. La règle entrante TCP 3000 ayant été ouverte dans le NSG Azure (`rg-staging`, VM `staging-api`), le contrôle externe sur `/health` confirme `{"status":"ok","database":"connected"}` **HTTP 200**. Le serveur de staging reste décrit comme une limite dans `backend/infra/README.md` (VM non reprovisionnée automatiquement).
 
 ## 2. Résultats v0 → v1 des indicateurs suivis
 
@@ -41,7 +39,7 @@ Sources : [`../tableau-de-bord.md`](../tableau-de-bord.md), [`../mesures/v1/flex
 
 ### Qualité à l'utilisation (Fourat)
 
-Le questionnaire de Define est un **diagnostic unique** destiné aux développeurs intégrant l'API : il a servi à identifier les freins (compréhension du scénario, emplacement du token dans Swagger, gestion du rapport, demandes d'exemples et de pagination). Aucune modification de l'interface exposée ni du scénario S1–S5 n'a été faite en Improve (seul l'endpoint `/health` a été ajouté et `CORS_ORIGIN` externalisé ; les actions Improve portent sur la conteneurisation, la sécurité, les tests et la factorisation interne). Les valeurs v0 sont donc **reconduues à l'identique en v1**, sans nouvelle collecte ni valeur simulée ; la mesure initiale ayant été faite en local (`npm`), le staging n'a pas été sondé par questionnaire.
+Le questionnaire de Define est un **diagnostic unique** destiné aux développeurs intégrant l'API : il a servi à identifier les freins (compréhension du scénario, emplacement du token dans Swagger, gestion du rapport, demandes d'exemples et de pagination). Le questionnaire n'a pas été rejoué en v1 et les valeurs reconduites en v1 sont celles de v0, sans nouvelle collecte ni valeur simulée ; la mesure initiale ayant été faite en local (`npm`), le staging n'a pas été sondé par questionnaire.
 
 | Métrique | v0 | v1 | Cible | Atteinte |
 |---|---|---|---|---|
@@ -66,11 +64,10 @@ Détail par PR et par run dans [`../mesures/v1/dora.md`](../mesures/v1/dora.md) 
 | Écart détecté | Preuve | Réaction | État |
 |---|---|---|---|
 | 3 échecs de `Deploy staging` | `51853389661`, `51945188009` (image `sha-4f6a3ebf…` absente), `51945944556` (`GHCR_TOKEN` manquant) | PR #72 (`9db4e4d`) validation de configuration + skip sans hôte, Node 24 ; PR #73 (`97adddf`) repli sur `GITHUB_TOKEN` avec `packages: read` | Corrigé : 3 runs verts dont `51948205862`, rétablissement médian ~9 min |
-| Port 3000 inaccessible depuis l'extérieur | `curl http://68.221.168.37:3000/health` → HTTP 000 ; `ufw` inactif et `0.0.0.0:3000` en écoute dans la VM | Ouverture de la règle entrante TCP 3000 dans le NSG Azure (`rg-staging`) | Corrigé : HTTP 200 depuis l'extérieur |
+| Port 3000 inaccessible depuis l'extérieur | `curl http://<staging>:3000/health` → HTTP 000 ; `ufw` inactif et `0.0.0.0:3000` en écoute dans la VM | Ouverture de la règle entrante TCP 3000 dans le NSG Azure (`rg-staging`) | Corrigé : HTTP 200 depuis l'extérieur |
 | README final seulement sur `develop` | `git diff origin/main..origin/develop` : 7 commits dont README, IA, mesures v1, tableau de bord | Fusion `develop → main` à réaliser par un collègue après relecture | À faire par l'équipe |
-| `main`/`develop` non protégées | API GitHub 404 « Branch not protected » | Configurer revue + checks obligatoires | À faire (Ikram / admin) |
 | Taux de PR correctives > cible DORA | 6/44 = 13,6 % (dont #32, #34, #37, #38, #72, #73) | Renforcer les contrôles en amont pour éviter les correctifs après fusion | Cible non atteinte, action documentée |
-| Réussite autonome < cible | 40 % < 80 % (diagnostic v0 ; interface inchangée en v1) | Points d'amélioration identifiés : exemples Swagger, pagination, guidage du token et du dépôt de rapport ; nouveau questionnaire seulement si l'interface évolue | Cible non atteinte, non réévaluée en v1 |
+| Réussite autonome < cible | 40 % < 80 % (diagnostic v0 ; questionnaire non rejoué en v1) | Points d'amélioration identifiés : exemples Swagger, pagination, guidage du token et du dépôt de rapport ; guidage/exemples ajoutés en PR #36, questionnaire non rejoué en v1 | Cible non atteinte, non réévaluée en v1 |
 
 ## 4. Reproductibilité et bilan du contrôle
 

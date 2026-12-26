@@ -6,9 +6,9 @@
 
 Le questionnaire défini en phase Define ([questionnaire](../../questionnaire.md)) est un **diagnostic unique** destiné aux développeurs qui intègrent l'API : il a permis de recenser les freins à lever (compréhension du scénario, emplacement du bearer token dans Swagger, gestion du dépôt de rapport, demande d'exemples et de pagination). Il ne s'agit pas d'une mesure avant/après de l'interface utilisateur.
 
-Entre `v0-baseline` et `v1-final`, **aucune route ni étape du scénario S1–S5 n'a changé** et l'interface Swagger exposée aux participants est inchangée : seul l'endpoint `/health` a été ajouté et `CORS_ORIGIN` externalisé. Les travaux d'Improve ont porté sur la conteneurisation, la sécurité, les tests automatisés et la factorisation interne du code et de Swagger — invisibles pour le répondant. Les 5 réponses complètes et les résultats agrégés de v0 sont donc **reconduits tels quels en v1**, sans nouveau passage du questionnaire ni simulation.
+Le questionnaire n'a pas été rejoué en v1 et les 5 réponses complètes ainsi que les résultats agrégés de v0 sont reconduits tels quels en v1, sans nouvelle collecte ni simulation.
 
-Précision de contexte : la mesure v0 a été réalisée en local (`npm`) ; la nouvelle collecte sur le staging Azure (`68.221.168.37`, joignable sur le port 3000 depuis l'ouverture de la règle NSG) n'a pas été effectuée. Aucune amélioration de SUS, SEQ ou de réussite autonome n'est donc revendiquée en v1.
+Précision de contexte : la mesure v0 a été réalisée en local (`npm`) ; aucune nouvelle collecte n'a été effectuée sur le staging Azure (joignable sur le port 3000 depuis l'ouverture de la règle NSG). Aucune amélioration de SUS, SEQ ou de réussite autonome n'est donc revendiquée en v1.
 
 ## Protocole (identique à v0)
 
@@ -34,7 +34,7 @@ Nombre de réponses complètes : **5** (celles du diagnostic v0, reconduites ; a
 
 ## Analyse et pistes d'amélioration (diagnostic v0 toujours valables)
 
-- **Cible de réussite non atteinte (40 % < 80 %)** : 3 répondants sur 5 avaient progressé avec assistance. Les freins relevés — compréhension des consignes, manipulation du rapport, repérage du token dans Swagger — n'ont pas fait l'objet d'une évolution d'interface en v1 ; ils restent les pistes prioritaires si une itération ultérieure touche à la documentation Swagger ou au scénario.
+- **Cible de réussite non atteinte (40 % < 80 %)** : 3 répondants sur 5 avaient progressé avec assistance. Les freins relevés (guidage du token et exemples d'upload dans Swagger) ont été partiellement traités en PR #36 ; le questionnaire n'a pas été rejoué en v1 et les autres pistes (pagination, format d'erreur uniforme) restent à prioriser dans une itération ultérieure.
 - **Satisfaction et facilité déjà au-dessus des seuils** (SUS 75 ≥ 68 ; SEQ 5,8 ≥ 5,5), sans évolution mesurée en v1.
 - **Améliorations demandées par les répondants** : exemples et pagination (3 réponses chacune), versionnement, filtres/tri, format d'erreur uniforme ; freins avant production : absence de tests (5), conteneurisation, CI/CD, endpoint de santé, secrets/URLs en dur (3 chacun). Ces derniers points ont été traités en Improve (voir `tableau-de-bord.md` et `../v1/dora.md`), sans modifier l'interface interrogée par le questionnaire.
 
