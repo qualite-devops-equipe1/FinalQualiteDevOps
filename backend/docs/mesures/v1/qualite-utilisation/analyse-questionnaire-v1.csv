@@ -1,6 +1,6 @@
 metrique,valeur_v1,cible_v1,atteint_v1,note
-reussite_complete,À COMPLÉTER,>= 80 %,À COMPLÉTER,"À COMPLÉTER après collecte (même méthode que v0 : nb ""oui, complètement"" / nb réponses)."
-seq_moyen,À COMPLÉTER,>= 5.5/7,À COMPLÉTER,"À COMPLÉTER (moyenne des 5 notes de facilité, échelle 1-7)."
-sus_moyen,À COMPLÉTER,>= 68/100,À COMPLÉTER,"À COMPLÉTER (méthode SUS standard : items impairs = réponse-1, pairs = 5-réponse ; somme x2,5 ; moyenne)."
-temps_median_minutes,À COMPLÉTER,Indicatif,À COMPLÉTER,"À COMPLÉTER (médiane des durées en minutes)."
-nombre_reponses,À COMPLÉTER,>= 5,À COMPLÉTER,"Aucune réponse inventée ; collecte à réaliser par Fourat sur staging (ou en repli local docker compose up sur v1-final si le staging est indisponible, en le signalant)."
+reussite_complete,40 %,>= 80 %,Non,"Valeurs v0 reconduites (2/5) : diagnostic unique, aucune modification de l'interface exposee ni du scenario S1-S5 entre v0 et v1, aucune nouvelle collecte ni simulation; mesure initiale en local npm"
+seq_moyen,"5,8/7",">= 5,5/7",Oui,"Reconduction v0 : moyenne des 5 notes de facilite (6, 7, 6, 5, 5), echelle 1-7; aucune nouvelle collecte"
+sus_moyen,75/100,>= 68/100,Oui,"Reconduction v0 : items impairs = reponse-1, pairs = 5-reponse, somme x2,5 puis moyenne sur 5 reponses; aucune nouvelle collecte"
+temps_median_minutes,12,Indicatif,—,"Reconduction v0 : mediane des durees renseignees en minutes; aucune nouvelle collecte"
+nombre_reponses,5,>= 5,Oui,"5 reponses completes du diagnostic v0 reconduites; aucune reponse v1 collectee ni inventee"

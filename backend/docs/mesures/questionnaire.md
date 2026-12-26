@@ -1,10 +1,11 @@
 # Questionnaire Define — API Gestion PFE
 
 Questions du formulaire utilisé pour recueillir les réponses sur l'API Gestion
-PFE. Les réponses individuelles anonymisées et l'analyse agrégée sont conservées
-dans [`v0/questionnaire/`](v0/questionnaire/) :
-[réponses anonymisées](v0/questionnaire/reponses-anonymisees.csv) et
-[analyse agrégée](v0/questionnaire/analyse-questionnaire.csv).
+PFE (diagnostic unique des freins à l'intégration, non rejoué en v1 car
+l'interface exposée est inchangée). L'analyse agrégée v0 est conservée dans
+[`v0/questionnaire/analyse-questionnaire.csv`](v0/questionnaire/analyse-questionnaire.csv)
+et sa reconduction v1 dans
+[`v1/qualite-utilisation/analyse-questionnaire-v1.csv`](v1/qualite-utilisation/analyse-questionnaire-v1.csv).
 
 ## Profil et expérience
 
