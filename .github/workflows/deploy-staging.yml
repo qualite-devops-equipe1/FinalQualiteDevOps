@@ -80,7 +80,7 @@ jobs:
           STAGING_SSH_KEY: ${{ runner.temp }}/staging_ssh_key
           STAGING_ENV_FILE: .env.staging
           IMAGE_NAME: ghcr.io/qualite-devops-equipe1/finalqualitedevops
-          IMAGE_TAG: sha-3fc0c8fbdae58d35062b4c30e259865f457503fa
+          IMAGE_TAG: sha-3fc0c8fdbae58d35062b4c30e259865f457503fa
         run: |
           trap 'rm -f "$RUNNER_TEMP/staging_ssh_key" ".env.staging"' EXIT
           ./scripts/deploy.sh
