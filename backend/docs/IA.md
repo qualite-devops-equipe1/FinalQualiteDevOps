@@ -49,6 +49,8 @@ Outil utilisé par l'équipe : Claude (Anthropic).
 | Maali  | Job SonarQube dans la CI (script, Quality Gate du contrat, image figée identique à la mesure v0)                                                                                     | Gardé après la relecture d'Ikram : conditions bugs et dette technique ajoutées au gate, nettoyage du serveur jetable, seuil de duplication provisoire tracé                                                                         |
 | Maali  | Choix de méthode proposés : ordre des refactorings, SonarQube dans le workflow avec l'image de v0 plutôt que SonarCloud, Swagger factorisé plutôt qu'exclu                           | Gardé ; justification : conserver les mêmes outils et paramètres entre v0 et v1 pour que l'avant/après soit comparable                                                                                                              |
 | Ikram  | Aide à la relecture des PR de l'équipe (tests exécutés et code modifié exprès par l'IA)                                                                                              | Gardé après lecture ; les commentaires ont été postés par moi                                                                                                                                                                       |
+| Ikram | Guide des PR Trivy, correction des erreurs du pipeline (Mongoose 9, npm dans l'image) | Modifié et testé : les jobs de la CI ont servi de contrôle |
+| Ikram | README racine et textes du rapport | Gardé après relecture et vérification des commandes |
 
 ## Control
 
