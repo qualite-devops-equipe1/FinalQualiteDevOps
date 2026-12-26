@@ -40,16 +40,26 @@ class TaskHistoryService {
     return history
   }
 
-  async getHistoryById(historyId: string) {
+  async getHistoryById(userId: string, historyId: string) {
     const history = await TaskHistory.findById(historyId)
-      .populate("taskId", "title status")
-      .populate("changedBy", "firstName lastName email")
 
     if (!history) {
       throw new HttpError(404, errors.TASK.HISTORY_NOT_FOUND)
     }
 
-    return history
+    const isAuthorized = await taskService.isAuthorizedForTask(
+      userId,
+      String(history.taskId),
+    )
+
+    if (!isAuthorized) {
+      throw new HttpError(403, errors.AUTH.UNAUTHORIZED)
+    }
+
+    return history.populate([
+      { path: "taskId", select: "title status" },
+      { path: "changedBy", select: "firstName lastName email" },
+    ])
   }
 
   async getHistoryByTask(userId: string, taskId: string) {
