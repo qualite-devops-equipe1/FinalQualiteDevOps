@@ -70,12 +70,17 @@ jobs:
           printf '%s\n' "$STAGING_SSH_PRIVATE_KEY" > "$RUNNER_TEMP/staging_ssh_key"
           chmod 600 "$RUNNER_TEMP/staging_ssh_key"
 
+      - name: Démo, valeur invalide pour faire échouer l'API
+        run: |
+          sed -i '/^API_BASE_URL=/d' .env.staging
+          echo "API_BASE_URL=pas-une-url" >> .env.staging
+
       - name: Déployer l'image sur le staging
         env:
           STAGING_SSH_KEY: ${{ runner.temp }}/staging_ssh_key
           STAGING_ENV_FILE: .env.staging
           IMAGE_NAME: ghcr.io/qualite-devops-equipe1/finalqualitedevops
-          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
+          IMAGE_TAG: sha-3fc0c8fbdae58d35062b4c30e259865f457503fa
         run: |
           trap 'rm -f "$RUNNER_TEMP/staging_ssh_key" ".env.staging"' EXIT
           ./scripts/deploy.sh
