@@ -34,11 +34,11 @@ Démonstration d'échec provoqué : une branche de démonstration (`demo/jihen/s
 0 bug en v1 contre 1 en v0 : le bug S9383 de `seed.ts` a disparu avec le seed idempotent. Valeur lue dans `../maintenabilite/sonarqube/sonar-mesures.json` (`bugs` : 0) et condition « bugs » de la Quality Gate au statut OK (`sonar-quality-gate.json`).
 
 ### Tests et couverture
-166 tests réussis (162 unitaires, 4 d'intégration). La couverture du contrat (62,0 %) est celle de SonarQube, limitée aux services. Jest annonce 68,05 % des instructions et 66,27 % des lignes : les deux outils ne comptent pas de la même façon. Détail dans `maintenabilite.md`. Preuve : `tests-couverture.txt`.
+166 tests réussis (162 unitaires, 4 d'intégration). La couverture du contrat (62,0 %) est celle de SonarQube, limitée aux services. Jest annonce 68,05 % des instructions et 66,27 % des lignes : les deux outils ne comptent pas de la même façon. Détail dans `maintenabilite.md`. Preuve : `test-couverture.txt`.
 
 
 ### Tests d'intégration
-Quatre tests Supertest (cible du contrat : au moins 2) appellent l'application complète sur une base MongoDB de test : `/health` répond 200, une route protégée sans jeton répond 401, un mauvais mot de passe répond 401, et un parcours inscription → connexion → création d'un projet → lecture de sa liste réussit. Ils sont exécutés avec les tests unitaires à chaque passage du pipeline et sont inclus dans la couverture mesurée (`tests-couverture.txt`, suite `tests/integration/api.test.ts`). Ils vérifient le parcours principal (démarrage de l'application, authentification, création et lecture d'un projet), pas toutes les routes.
+Quatre tests Supertest (cible du contrat : au moins 2) appellent l'application complète sur une base MongoDB de test : `/health` répond 200, une route protégée sans jeton répond 401, un mauvais mot de passe répond 401, et un parcours inscription → connexion → création d'un projet → lecture de sa liste réussit. Ils sont exécutés avec les tests unitaires à chaque passage du pipeline et sont inclus dans la couverture mesurée (`test-couverture.txt`, suite `tests/integration/api.test.ts`). Ils vérifient le parcours principal (démarrage de l'application, authentification, création et lecture d'un projet), pas toutes les routes.
 
 ## Indicateurs DORA (v1)
  
@@ -59,7 +59,7 @@ Source : historique Git et GitHub Actions (workflows CI, Publish Docker image et
 - À v0, le seed avait été mesuré sur MongoDB Atlas ; en v1, sur un MongoDB Docker vide. La conclusion (rejouable sans doublon) ne dépend pas de la base.
 
 ## Commandes utilisées pour produire les preuves
-- Tests : `cmd /c "npm test -- --coverage > tests-couverture.txt 2>&1"` (depuis `backend/`, sur le tag `v1-final`).
+- Tests : `cmd /c "npm test -- --coverage > test-couverture.txt 2>&1"` (depuis `backend/`, sur le tag `v1-final`).
 - Seed : MongoDB 8.0 dans Docker (port 27018, base `gestion_pfe_v1` vide), puis `npm run seed:check` ; comptage final : 3 utilisateurs, 1 projet.
 - Bugs : lecture de `bugs` dans `../maintenabilite/sonarqube/sonar-mesures.json`.
 - Smoke test : captures du journal « Deploy staging » (étape « Déployer l'image sur le staging »).
