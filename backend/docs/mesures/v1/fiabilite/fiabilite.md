@@ -26,9 +26,9 @@ Code mesuré : tag `v1-final`, dossier `backend/`. Mêmes critères qu'en v0 (`.
 Deux exécutions successives sur une base vide : « Database seeded successfully » les deux fois, code de sortie 0. La base contient ensuite 3 utilisateurs et 1 projet, les mêmes valeurs qu'à v0 après une seule exécution : **aucun doublon**. Une erreur provoque désormais un code de sortie non nul (vérifié lors d'Improve avec une base inaccessible : code 1). Preuve : `seed-v1.txt`.
 
 ### Disponibilité de l'API
-La route `/health` répond 200 sans jeton quand MongoDB est connecté (503 sinon), et le test d'intégration le vérifie à chaque exécution du pipeline. Le smoke test du déploiement staging appelle cette route après chaque déploiement. Sur l'exécution de « Deploy staging » observée (image `sha-3fc0c8f…`), le journal affiche « Smoke test réussi : /health répond 200. » Preuve : `capture-smoke-vert.png`.
+La route `/health` répond 200 sans jeton quand MongoDB est connecté (503 sinon), et le test d'intégration le vérifie à chaque exécution du pipeline. Le smoke test du déploiement staging appelle cette route après chaque déploiement. Sur l'exécution de « Deploy staging » observée (image `sha-3fc0c8f…`), le journal affiche « Smoke test réussi : /health répond 200. » Preuve : `capture-smoke-vert.PNG`.
 
-Démonstration d'échec provoqué : une branche de démonstration (`demo/jihen/smoke-test-rouge`, PR fermée sans fusion) remplace `API_BASE_URL` par une valeur invalide dans le fichier d'environnement de staging. L'API plante au démarrage (`API_BASE_URL … Invalid URL`), le conteneur redémarre en boucle, et le smoke test échoue après 10 essais : « Smoke test échoué : /health ne répond pas 200 après 10 essais. » Le workflow est rouge et le journal affiche les logs de l'API. Un déploiement depuis `main` rétablit ensuite le staging. Preuve : `capture-smoke-rouge.png`.
+Démonstration d'échec provoqué : une branche de démonstration (`demo/jihen/smoke-test-rouge`, PR fermée sans fusion) remplace `API_BASE_URL` par une valeur invalide dans le fichier d'environnement de staging. L'API plante au démarrage (`API_BASE_URL … Invalid URL`), le conteneur redémarre en boucle, et le smoke test échoue après 10 essais : « Smoke test échoué : /health ne répond pas 200 après 10 essais. » Le workflow est rouge et le journal affiche les logs de l'API. Un déploiement depuis `main` rétablit ensuite le staging. Preuve : `capture-smoke-rouge.PNG`.
 
 ### Bugs SonarQube
 0 bug en v1 contre 1 en v0 : le bug S9383 de `seed.ts` a disparu avec le seed idempotent. Valeur lue dans `../maintenabilite/sonarqube/sonar-mesures.json` (`bugs` : 0) et condition « bugs » de la Quality Gate au statut OK (`sonar-quality-gate.json`).
@@ -65,4 +65,4 @@ Source : historique Git et GitHub Actions (workflows CI, Publish Docker image et
 - Smoke test : captures du journal « Deploy staging » (étape « Déployer l'image sur le staging »).
 - DORA : voir `../dora.md`.
 
-Preuves : `seed-v1.txt`, `tests-couverture.txt`, captures du déploiement staging.
+Preuves : `seed-v1.txt`, `test-couverture.txt`, captures du déploiement staging.
