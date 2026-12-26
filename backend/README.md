@@ -11,7 +11,7 @@ Please read the [CONTRIBUTING.md](CONTRIBUTING.md) file before starting to work 
 
 1.  Clone the repository:
     ```bash
-    git clone git clone https://github.com/qualite-devops-equipe1/FinalQualiteDevOps.git
+    git clone https://github.com/qualite-devops-equipe1/FinalQualiteDevOps.git
     ```
 2.  Go to the project directory:
     ```bash
