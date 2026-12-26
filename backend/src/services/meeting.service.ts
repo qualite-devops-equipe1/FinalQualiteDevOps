@@ -16,8 +16,7 @@ type MeetingRef = NonNullable<TscheduleMeetingSchema["refs"]>[number]
 // Pour chaque type de référence : où chercher et quelle erreur lever s'il n'existe pas
 const REFERENCE_RULES: Record<
   string,
-  | { exists: (id: string) => Promise<unknown>; notFoundMessage: string }
-  | undefined
+  { exists: (id: string) => Promise<unknown>; notFoundMessage: string } | undefined
 > = {
   [RefModel.UserStory]: {
     exists: (id) => UserStory.findById(id),
@@ -110,15 +109,14 @@ class MeetingService {
   }
 
   async deleteMeeting(id: string, userId: string) {
-    const meeting = await Meeting.findById(id)
-    if (!meeting) {
+    const deletedMeeting = await Meeting.findByIdAndDelete(id)
+    if (!deletedMeeting) {
       throw new Error(errors.VALIDATION.MEETING_NOT_FOUND.message)
     }
-    if (meeting.plannedBy.toString() !== userId.toString()) {
+    if (deletedMeeting.plannedBy.toString() !== userId.toString()) {
       throw new Error(errors.AUTH.UNAUTHORIZED.message)
     }
-    await Meeting.findByIdAndDelete(id)
-    return meeting
+    return deletedMeeting
   }
 
   async updateMeetingByStudent(

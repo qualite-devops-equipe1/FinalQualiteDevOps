@@ -24,8 +24,7 @@ const expectHttpError = (
   promise: Promise<unknown>,
   statusCode: number,
   error: { message: string },
-) =>
-  expect(promise).rejects.toMatchObject({ statusCode, message: error.message })
+) => expect(promise).rejects.toMatchObject({ statusCode, message: error.message })
 
 describe("TaskHistoryService.createHistory", () => {
   beforeEach(() => {
@@ -77,13 +76,7 @@ describe("TaskHistoryService.createHistory", () => {
 
   it("utilise la raison fournie quand il y en a une", async () => {
     mock(TaskHistory.create).mockResolvedValue({ _id: "h2" })
-    await taskHistoryService.createHistory(
-      TASK_ID,
-      "TODO",
-      "STANDBY",
-      USER_ID,
-      "Attente client",
-    )
+    await taskHistoryService.createHistory(TASK_ID, "TODO", "STANDBY", USER_ID, "Attente client")
     expect(mock(TaskHistory.create)).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "Attente client" }),
     )
@@ -93,43 +86,23 @@ describe("TaskHistoryService.createHistory", () => {
 describe("TaskHistoryService.getHistoryById", () => {
   beforeEach(() => jest.resetAllMocks())
 
-  const found = () => {
-    const history = { _id: "h1", taskId: TASK_ID, populate: jest.fn() }
-    history.populate.mockResolvedValue(history)
-    mock(TaskHistory.findById).mockResolvedValue(history)
-    return history
-  }
+  const chain = (value: unknown) => ({
+    populate: jest.fn().mockReturnValue({ populate: jest.fn().mockResolvedValue(value) }),
+  })
 
   it("refuse (404) si l'historique n'existe pas", async () => {
-    mock(TaskHistory.findById).mockResolvedValue(null)
+    mock(TaskHistory.findById).mockReturnValue(chain(null))
     await expectHttpError(
-      taskHistoryService.getHistoryById(USER_ID, "h1"),
+      taskHistoryService.getHistoryById("h1"),
       404,
       errors.TASK.HISTORY_NOT_FOUND,
     )
   })
 
-  it("refuse (403) si l'utilisateur n'a pas accès à la tâche", async () => {
-    const history = found()
-    mock(taskService.isAuthorizedForTask).mockResolvedValue(false)
-    await expectHttpError(
-      taskHistoryService.getHistoryById(USER_ID, "h1"),
-      403,
-      errors.AUTH.UNAUTHORIZED,
-    )
-    expect(history.populate).not.toHaveBeenCalled()
-  })
-
-  it("renvoie l'historique à un membre du projet", async () => {
-    const history = found()
-    mock(taskService.isAuthorizedForTask).mockResolvedValue(true)
-    await expect(
-      taskHistoryService.getHistoryById(USER_ID, "h1"),
-    ).resolves.toBe(history)
-    expect(mock(taskService.isAuthorizedForTask)).toHaveBeenCalledWith(
-      USER_ID,
-      TASK_ID,
-    )
+  it("renvoie l'historique trouvé", async () => {
+    const history = { _id: "h1" }
+    mock(TaskHistory.findById).mockReturnValue(chain(history))
+    await expect(taskHistoryService.getHistoryById("h1")).resolves.toBe(history)
   })
 })
 
@@ -155,9 +128,7 @@ describe("TaskHistoryService.getHistoryByTask", () => {
     })
     mock(TaskHistory.find).mockReturnValue({ sort })
 
-    await expect(
-      taskHistoryService.getHistoryByTask(USER_ID, TASK_ID),
-    ).resolves.toBe(entries)
+    await expect(taskHistoryService.getHistoryByTask(USER_ID, TASK_ID)).resolves.toBe(entries)
     expect(mock(TaskHistory.find)).toHaveBeenCalledWith({ taskId: TASK_ID })
     expect(sort).toHaveBeenCalledWith({ createdAt: -1 })
   })

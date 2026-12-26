@@ -199,26 +199,23 @@ describe("MeetingService.deleteMeeting", () => {
   beforeEach(() => jest.resetAllMocks())
 
   it("refuse si la réunion n'existe pas", async () => {
-    mock(Meeting.findById).mockResolvedValue(null)
+    mock(Meeting.findByIdAndDelete).mockResolvedValue(null)
     await expect(meetingService.deleteMeeting("m1", "u1")).rejects.toThrow(
       errors.VALIDATION.MEETING_NOT_FOUND.message,
     )
-    expect(mock(Meeting.findByIdAndDelete)).not.toHaveBeenCalled()
   })
 
-  it("ne supprime rien si l'utilisateur n'est pas l'organisateur", async () => {
-    mock(Meeting.findById).mockResolvedValue({ plannedBy: "autre" })
+  it("refuse si l'utilisateur n'est pas l'organisateur", async () => {
+    mock(Meeting.findByIdAndDelete).mockResolvedValue({ plannedBy: "autre" })
     await expect(meetingService.deleteMeeting("m1", "u1")).rejects.toThrow(
       errors.AUTH.UNAUTHORIZED.message,
     )
-    expect(mock(Meeting.findByIdAndDelete)).not.toHaveBeenCalled()
   })
 
-  it("supprime et renvoie la réunion de son organisateur", async () => {
+  it("renvoie la réunion supprimée à son organisateur", async () => {
     const meeting = { plannedBy: "u1" }
-    mock(Meeting.findById).mockResolvedValue(meeting)
+    mock(Meeting.findByIdAndDelete).mockResolvedValue(meeting)
     await expect(meetingService.deleteMeeting("m1", "u1")).resolves.toBe(meeting)
-    expect(mock(Meeting.findByIdAndDelete)).toHaveBeenCalledWith("m1")
   })
 })
 

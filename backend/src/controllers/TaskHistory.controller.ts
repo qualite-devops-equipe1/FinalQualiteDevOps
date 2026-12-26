@@ -14,7 +14,6 @@ class TaskHistoryController {
       if (!req.user) return next(new HttpError(401, errors.AUTH.UNAUTHORIZED))
 
       const history = await taskHistoryService.getHistoryById(
-        req.user.id,
         req.params.historyId,
       )
 
