@@ -11,33 +11,72 @@ permissions:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+      && vars.STAGING_ENABLED == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+    env:
+      STAGING_HOST: ${{ secrets.STAGING_HOST }}
+      STAGING_USER: ${{ secrets.STAGING_USER }}
+      STAGING_PATH: ${{ secrets.STAGING_PATH }}
+      STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+      STAGING_SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      STAGING_ENV: ${{ secrets.STAGING_ENV }}
+      GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - name: Prepare staging environment
+
+      - name: Valider la configuration de déploiement
+        run: |
+          missing=0
+          check_secret() {
+            name=$1
+            eval "value=\${$name-}"
+            if [ -z "$value" ]; then
+              echo "::error title=Configuration de déploiement incomplète::Secret GitHub requis manquant : $name"
+              missing=1
+            fi
+          }
+
+          check_secret STAGING_HOST
+          check_secret STAGING_USER
+          check_secret STAGING_PATH
+          check_secret STAGING_KNOWN_HOSTS
+          check_secret STAGING_SSH_PRIVATE_KEY
+          check_secret STAGING_ENV
+          check_secret GHCR_USERNAME
+          check_secret GHCR_TOKEN
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Configurez les secrets de dépôt manquants dans Settings > Secrets and variables > Actions, puis relancez ce workflow." >&2
+            exit 1
+          fi
+
+      - name: Préparer l'environnement staging
+        run: |
+          printf '%s\n' "$STAGING_ENV" > .env.staging
+
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$STAGING_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+          umask 077
+          printf '%s\n' "$STAGING_SSH_PRIVATE_KEY" > "$RUNNER_TEMP/staging_ssh_key"
+          chmod 600 "$RUNNER_TEMP/staging_ssh_key"
+
+      - name: Déployer l'image sur le staging
         env:
-          STAGING_ENV: ${{ secrets.STAGING_ENV }}
-        run: printf '%s\n' "$STAGING_ENV" > .env.staging
-      - name: Deploy image on staging
-        env:
-          STAGING_HOST: ${{ secrets.STAGING_HOST }}
-          STAGING_USER: ${{ secrets.STAGING_USER }}
-          STAGING_PATH: ${{ secrets.STAGING_PATH }}
-          STAGING_SSH_KEY: /tmp/staging_key
+          STAGING_SSH_KEY: ${{ runner.temp }}/staging_ssh_key
           STAGING_ENV_FILE: .env.staging
           IMAGE_NAME: ghcr.io/qualite-devops-equipe1/finalqualitedevops
           IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha || github.sha }}
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
         run: |
-          mkdir -p "$HOME/.ssh"
-          printf '%s\n' "${{ secrets.STAGING_KNOWN_HOSTS }}" >> "$HOME/.ssh/known_hosts"
-          printf '%s\n' "${{ secrets.STAGING_SSH_KEY }}" > "$STAGING_SSH_KEY"
-          chmod 600 "$STAGING_SSH_KEY"
+          trap 'rm -f "$RUNNER_TEMP/staging_ssh_key" ".env.staging"' EXIT
           ./scripts/deploy.sh

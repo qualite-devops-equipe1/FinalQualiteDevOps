@@ -22,9 +22,9 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -37,7 +37,7 @@ jobs:
         run: npm run build
 
       - name: Publier l'artefact de build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: backend-dist
           path: backend/dist
@@ -58,9 +58,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -84,7 +84,7 @@ jobs:
           SWAGGER_SERVER_URL: http://localhost:3000
 
       - name: Publier le rapport de couverture
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage
           path: backend/coverage
@@ -107,10 +107,10 @@ jobs:
       SEUIL_VULNERABILITES: "0"
       SEUIL_HOTSPOTS_REVUS: "100"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Récupérer le rapport de couverture du job Tests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8.0.2
         with:
           name: coverage
           path: backend/coverage
@@ -120,7 +120,7 @@ jobs:
 
       - name: Publier les mesures SonarQube
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: sonar-mesures
           path: backend/sonar-export
