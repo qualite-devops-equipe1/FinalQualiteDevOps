@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# Source : https://man.openbsd.org/ssh_config.5 et https://docs.docker.com/reference/cli/docker/compose/up/ 
 set -eu
 
 missing=0

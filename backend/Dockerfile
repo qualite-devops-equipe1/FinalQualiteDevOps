@@ -1,3 +1,4 @@
+# Source : https://docs.docker.com/build/building/multi-stage/ 
 FROM node:22-bookworm-slim AS build
 
 RUN apt-get update \
