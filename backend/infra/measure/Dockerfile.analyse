@@ -1,4 +1,5 @@
 # Image du service d'analyse reproductible (phase Measure, puis Control)
+# Source : https://hub.docker.com/_/node 
 FROM node:22-bookworm-slim
 
 ARG GITLEAKS_VERSION=8.24.2
@@ -17,5 +18,7 @@ RUN apt-get update \
 COPY analyse.sh resume.js /opt/analyse/
 # sed : retire les fins de ligne Windows (CRLF), sinon le script ne se lance pas
 RUN sed -i 's/\r$//' /opt/analyse/analyse.sh && chmod +x /opt/analyse/analyse.sh
+
+USER node
 
 ENTRYPOINT ["/opt/analyse/analyse.sh"]

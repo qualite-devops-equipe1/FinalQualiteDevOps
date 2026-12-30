@@ -1,0 +1,19 @@
+# Mesure flexibilité v1 — recherche localhost / URLs codées en dur
+# Référence mesurée : tag v1-final (commit 6e01f2ed2923357478b22025fd2b8daeeb6df4b2)
+# Périmètre : backend/src/
+# Date d'exécution : 2026-12-26
+# Outil : GNU grep (système Linux)
+
+$ grep -rn "localhost" src/
+(aucune sortie)
+
+$ grep -rln "localhost" src/ | wc -l
+0
+
+$ grep -rn "localhost" src/ | wc -l
+0
+
+$ grep -rnE "127\.0\.0\.1|https?://" src/
+src/controllers/auth.controller.ts:44:        await bcrypt.compare(req.body.password, TEST_HASH) // fake check for timing attack https://en.wikipedia.org/wiki/Timing_attack
+src/swagger/modules/report.swagger.ts:80:                      "http://api.example.test/api/reports/report-file/reportFile-1700000000-123.pdf",
+src/util/seed.ts:158:          fileUrl: "https://example.com/report.pdf",

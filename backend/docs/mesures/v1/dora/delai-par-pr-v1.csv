@@ -1,0 +1,45 @@
+PR,branche,titre,premier_commit_utc,fusion_develop_utc,delai_h
+#26,ci/maali/pipeline,"ci: ajoute le pipeline (build, artefact, marqueur tests)",2026-12-20T11:08:34Z,2026-12-21T01:15:09Z,14.1
+#27,test/maali/tests-unitaires,test: tests unitaires de meeting.service et job de tests du pipeline,2026-12-21T22:20:18Z,2026-12-22T10:05:19Z,11.8
+#28,chore/ikram/prepare-improve,chore: prépare la phase Improve,2026-12-22T12:04:40Z,2026-12-22T12:24:26Z,0.3
+#29,docs/ikram/image-ishikawa,docs: corrige la casse de l'image Ishikawa securite,2026-12-22T12:21:15Z,2026-12-22T12:25:01Z,0.1
+#30,ci/ikram/gitleaks-config,ci: configure Gitleaks (exclut les rapports de mesure),2026-12-22T12:28:21Z,2026-12-22T13:07:41Z,0.7
+#32,fix/ikram/x-powered-by,Fix/ikram/x powered by,2026-12-22T12:52:52Z,2026-12-22T20:20:09Z,7.5
+#25,docs/fourat/ishikawa-flexibilite,docs: add flexibility and lifecycle analysis,2026-12-17T15:54:56Z,2026-12-22T20:26:50Z,124.5
+#35,feat/jihen/health-endpoint,feat: endpoint /health,2026-12-22T15:10:30Z,2026-12-22T20:28:27Z,5.3
+#34,fix/jihen/seed-idempotent,fix: seed idempotent et code de sortie en cas d'erreur,2026-12-22T14:18:46Z,2026-12-22T20:36:36Z,6.3
+#36,feature/fourat/docker-multistage,feat: conteneurise l'API et automatise la livraison staging,2026-12-22T20:04:35Z,2026-12-22T21:05:25Z,1.0
+#33,ci/ikram/gitleaks-pipeline,ci: ajoute le job Gitleaks bloquant,2026-12-22T13:01:36Z,2026-12-23T12:36:08Z,23.6
+#37,fix/ikram/seed-password,fix: lit le mot de passe du seed dans une variable d'environnement,2026-12-22T21:26:25Z,2026-12-23T12:36:54Z,15.2
+#38,fix/ikram/dependances,"fix: met a jour les dependances vulnerables (mongoose 9, multer, zod)",2026-12-22T21:33:19Z,2026-12-23T12:39:07Z,15.1
+#39,test/maali/task-service-propre,test: tests unitaires de task.service,2026-12-22T09:04:11Z,2026-12-23T12:48:42Z,27.7
+#40,test/maali/controleurs,test: tests de caractérisation de updateSprint et updateProject,2026-12-23T10:30:35Z,2026-12-23T12:51:58Z,2.4
+#41,refactor/maali/schedule-meeting,refactor: reduit la complexite de scheduleMeeting,2026-12-23T10:55:04Z,2026-12-23T12:53:06Z,2.0
+#42,refactor/maali/update-sprint,refactor: réduit la complexité de updateSprint,2026-12-23T11:06:02Z,2026-12-23T13:04:33Z,2.0
+#43,refactor/maali/update-project,refactor: réduit la complexité de updateProject,2026-12-23T11:22:04Z,2026-12-23T13:05:12Z,1.7
+#45,ci/ikram/npm-audit-pipeline,ci: ajoute npm audit au pipeline,2026-12-23T17:52:38Z,2026-12-23T18:07:47Z,0.3
+#47,test/maali/petits-services,test: tests unitaires de cinq services,2026-12-23T21:04:48Z,2026-12-23T23:44:30Z,2.7
+#48,refactor/maali/autorisations-projet,refactor: factorise les requêtes d'autorisation par projet,2026-12-23T21:36:02Z,2026-12-23T23:44:49Z,2.1
+#46,ci/ikram/trivy-image,ci: ajoute le scan Trivy de l'image Docker,2026-12-23T18:25:05Z,2026-12-24T00:18:54Z,5.9
+#44,test/jihen/integration-tests,test: tests d'intégration et contrôle du seed,2026-12-23T14:34:52Z,2026-12-24T00:24:54Z,9.8
+#49,ci/jihen/smoke-test-health-staging,ci: smoke test /health après le déploiement staging,2026-12-24T00:55:22Z,2026-12-24T21:38:32Z,20.7
+#51,docs/jihen/ia,"docs: usages IA, rectification docs",2026-12-24T01:32:43Z,2026-12-24T21:38:48Z,20.1
+#52,test/maali/dashboard,test: tests de dashboard.service avec requetes figees,2026-12-24T10:10:49Z,2026-12-24T22:25:41Z,12.2
+#53,refactor/maali/dashboard,refactor: factorise les requetes d'agregation du tableau de bord,2026-12-24T22:33:20Z,2026-12-24T22:59:00Z,0.4
+#54,docs/ikram/infra-reconstruction,docs: ajoute la procedure de reconstruction des environnements,2026-12-24T22:40:20Z,2026-12-25T09:13:52Z,10.6
+#56,refactor/maali/swagger,refactor: factorise les descriptions Swagger avec des fonctions communes,2026-12-25T08:43:27Z,2026-12-25T13:02:02Z,4.3
+#57,refactor/maali/controleurs,refactor: factorise la verification du proprietaire dans les controle…,2026-12-25T08:48:12Z,2026-12-25T13:02:27Z,4.2
+#58,docs/maali/ia-improve,docs: declare l'usage de l'IA de Maali pour la phase Improve,2026-12-25T09:15:30Z,2026-12-25T13:02:57Z,3.8
+#55,ci/maali/sonarqube,ci: ajoute le controle SonarQube du contrat de qualite,2026-12-24T23:07:22Z,2026-12-25T13:15:52Z,14.1
+#59,chore/ikram/prepare-control,chore: prépare la phase Control (tableau de bord et IA.md),2026-12-25T14:56:36Z,2026-12-25T15:01:37Z,0.1
+#60,ci/maali/gate-bloquante,ci: Quality Gate bloquante (SonarQube et couverture),2026-12-25T18:57:57Z,2026-12-25T19:22:07Z,0.4
+#63,docs/ikram/plan-action-et-ia,docs: complete le plan d'action et la declaration IA,2026-12-25T22:22:00Z,2026-12-25T22:26:23Z,0.1
+#64,docs/ikram/readme-racine,docs: ajoute le README racine,2026-12-25T22:25:25Z,2026-12-25T22:30:47Z,0.1
+#65,docs/ikram/complete-ia,docs: complete la declaration IA et corrige l'adresse de clonage,2026-12-25T22:42:10Z,2026-12-25T22:47:07Z,0.1
+#66,docs/maali/mesures-v1,docs: mesures v1 maintenabilité,2026-12-25T23:27:41Z,2026-12-25T23:45:52Z,0.3
+#68,docs/fourat/mesures-web-v0,docs: ajoute la mesure web v0 (Lighthouse) sur /api-docs,2026-12-25T23:34:39Z,2026-12-26T00:07:21Z,0.5
+#71,docs/ikram/mesures-v1-securite,docs: mesures de sécurité v1 et tableau de bord,2026-12-26T01:59:28Z,2026-12-26T11:57:46Z,10.0
+#72,fix/fourat/deploy-staging-config,"fix: fiabilise le déploiement staging (validation, skip sans serveur) et actions Node 24",2026-12-26T01:25:28Z,2026-12-26T12:21:10Z,10.9
+#73,fix/fourat/ghcr-token-fallback,fix: utilise GITHUB_TOKEN en repli pour le pull GHCR du staging,2026-12-26T13:05:09Z,2026-12-26T13:17:28Z,0.2
+#69,docs/fourat/mesures-v1-flexibilite-qualite-utilisation,docs: mesures v1 flexibilité et qualité à l'utilisation,2026-12-26T00:35:03Z,2026-12-26T13:41:26Z,13.1
+#70,docs/fourat/readme-final,docs: README final,2026-12-26T00:36:56Z,2026-12-26T13:41:55Z,13.1

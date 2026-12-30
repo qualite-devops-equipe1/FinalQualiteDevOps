@@ -61,6 +61,8 @@ Le Quality Gate SonarQube personnalisé contrôle les indicateurs suivants sur l
 - Duplication de code ≤ 3 %.
 - Ratio de dette technique ≤ 5 %.
 - Aucune fonction ne dépasse une complexité cognitive de 15.
+- Vulnérabilités du code : 0.
+- Security Hotspots revus : 100 %.
 
 **Niveau 2 – CI Quality Gate**
 
@@ -70,7 +72,7 @@ Le pipeline CI constitue le contrôle qualité global. Il regroupe les résultat
 - SonarQube Quality Gate.
 - Gitleaks : aucun secret détecté.
 - npm audit : aucune vulnérabilité haute ou critique.
-- Trivy : aucune vulnérabilité haute ou critique dans l'image Docker.
+- Trivy : aucune vulnérabilité haute ou critique corrigeable dans l'image Docker (`--ignore-unfixed`) ; le total sans ce filtre est noté dans la mesure.
 - Vérification de l'idempotence du seed.
 - Smoke test `/health` réussi après déploiement sur l'environnement de test.
 
